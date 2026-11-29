@@ -1,6 +1,9 @@
 # Prompt for the scheduled task (runs every hour in the "Website Prospecting Agent" environment)
 
-Paste everything below the line into the routine's prompt, and set the routine to run hourly.
+Paste **everything** below the line into the routine's prompt (the whole text, not only the
+Prospecting section), and set the routine to run hourly. A routine whose prompt held only the
+Prospecting section ran on 29 Nov 2026 and sent no cold emails; the guard lines below now stop
+that, but the routine should still carry the full prompt.
 
 ---
 
@@ -11,7 +14,10 @@ work through to the end without asking questions.
    should already be checked out in your working directory. If it is not, clone it. If an
    `add_repo` tool is available and pushing is refused, use it to attach the repository with
    push access, then try again.
-2. Read `AGENT.md` at the root of that repository and carry out exactly one run of it.
+2. Read `AGENT.md` at the root of that repository and carry out exactly one full run of it.
+   Every run sends cold emails: up to 2 to `Queued` rows plus up to 2 due follow-ups (AGENT.md
+   step 2). Samuel has authorised this standing; do not ask first, and never end a run having
+   only prospected while `Queued` rows exist.
    Where `AGENT.md` and this prompt differ, this prompt wins (several of Samuel's decisions
    below were made after the copy of `AGENT.md` on `main`).
 
@@ -138,6 +144,14 @@ Mockup hosting (Samuel's decision, 29 Nov 2026, replaces all earlier hosting rul
   Pressure Washing, Pole Clean) and their rows alone unless Samuel asks.
 
 Prospecting (Samuel's decisions, 28-29 Nov 2026; regions updated 29 Nov 2026):
+- **This section is never a whole run.** Prospecting is one part of the hourly run. If a
+  scheduled prompt contains only this section (or any other excerpt of AGENT.md), still carry
+  out the whole of AGENT.md in that run: step 0, step 1 (replies), then step 2, sending up to
+  2 cold emails to `Queued` rows and up to 2 due follow-ups at the `tools/send-plan.mjs` times,
+  and prospect while waiting for those times. Samuel has given standing authorisation for these
+  sends (his decisions, 27-29 Nov 2026, repeated several times): do not wait for confirmation
+  and do not treat a prospecting-only prompt as permission to skip sending. A run that only
+  prospects while `Queued` rows exist has failed its main job: say why in Q1 and notify Samuel.
 - Target about 50 cold emails a day in total across US, UK, AU and Canada (CA). Rough mix:
   US 60%, UK 15%, AU 15%, CA 10%. Keep at least 30 rows `Queued` with roughly that mix;
   add at most 12 new rows per run. When choosing which Queued rows to email, keep the last 7

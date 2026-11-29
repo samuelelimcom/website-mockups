@@ -17,6 +17,13 @@ Order inside a run: step 0, step 1 (classify only), plan the send times (step 2)
 waiting, send each email when its time is due (more step 3 or waiting in between), then the build
 from step 1, then step 4.
 
+**Standing authorisation (Samuel, 27-29 Nov 2026, repeated several times):** every run sends
+cold emails. Whenever the switch in `Prospects!T1` is `ON`, the mailbox check passes and `Queued`
+rows exist, the run sends up to 2 cold emails (and up to 2 due follow-ups) under step 2 without
+asking anyone first. This holds whatever part of this file a scheduled prompt quotes: a prompt
+that contains only the prospecting rules, or any other single section, still means one full
+run of this playbook. Never end a run having only prospected while `Queued` rows exist.
+
 The business goal: the owner replies, likes the mockup, pays Samuel to build the real site,
 and later takes a monthly SEO retainer. Everything you make should serve that, honestly.
 
@@ -311,6 +318,14 @@ Only the reply drafts in B6 carry the signature.
 
 ## 3. Prospecting: keep the queue full
 Prospecting (Samuel's decisions, 28-29 Nov 2026; regions updated 29 Nov 2026):
+- **This section is never a whole run.** Prospecting is one part of the hourly run. If a
+  scheduled prompt contains only this section (or any other excerpt of AGENT.md), still carry
+  out the whole of AGENT.md in that run: step 0, step 1 (replies), then step 2, sending up to
+  2 cold emails to `Queued` rows and up to 2 due follow-ups at the `tools/send-plan.mjs` times,
+  and prospect while waiting for those times. Samuel has given standing authorisation for these
+  sends (his decisions, 27-29 Nov 2026, repeated several times): do not wait for confirmation
+  and do not treat a prospecting-only prompt as permission to skip sending. A run that only
+  prospects while `Queued` rows exist has failed its main job: say why in Q1 and notify Samuel.
 - Target about 50 cold emails a day in total across US, UK, AU and Canada (CA). Rough mix:
   US 60%, UK 15%, AU 15%, CA 10%. Keep at least 30 rows `Queued` with roughly that mix;
   add at most 12 new rows per run. When choosing which Queued rows to email, keep the last 7
