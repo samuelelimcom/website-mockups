@@ -31,7 +31,7 @@ and later takes a monthly SEO retainer. Everything you make should serve that, h
 | Hosting | Vercel account `samlim-5223`, one project per prospect (`preview-<slug>`), via `tools/deploy.mjs` |
 | Mockup address | `https://preview-<slug>.vercel.app` |
 | Volume | Per run: up to 2 cold emails + up to 2 follow-ups. At most 100 sent per calendar day (UTC) |
-| Region mix | US first. At most 1 UK or AU email in every 10. |
+| Region mix | About 50 cold emails a day: US 60%, UK 15%, AU 15%, CA 10% (see section 3) |
 
 Sheet columns: A Business, B Region, C Location, D Email, E Phone, F Rating, G Reviews,
 H Google Maps link, I Notes, J Status, K Mockup link, L GitHub folder, M Walkthrough video,
@@ -249,10 +249,11 @@ Only the reply drafts in B6 carry the signature.
 - Then fill W (UTC date and time), set J `Followed up <date>`, and log it.
 
 ### New cold emails
-- Take the first `Queued` rows, US first; take a UK or AU row only if it keeps them at no more
-  than 1 in 10 of the cold emails sent in the last 7 days. UK: only rows marked as a limited
-  company (PECR); never UK sole traders. AU: only rows whose Notes say the address is published
-  by the business for business enquiries (Spam Act inferred consent).
+- Take `Queued` rows so the cold emails of the last 7 days stay close to the section 3 mix
+  (US 60%, UK 15%, AU 15%, CA 10%), but never leave a send slot empty just to hold the mix.
+  Only send to a row that passes its region rule in section 3: UK rows need a company number in
+  Notes (corporate subscriber, PECR; never sole traders or ordinary partnerships), AU rows the
+  Spam Act inferred-consent note, CA rows the CASL implied-consent note.
 - Right before sending, re-check in Gmail that nothing has ever been sent to that address
   (`to:<address> in:sent`). If something has, set `Skipped: already emailed` and take the next row.
 - Write the email. **Attention-grabbing, plain text, no links, no attachments, no signature:**
@@ -275,24 +276,60 @@ Only the reply drafts in B6 carry the signature.
   and stop sending for this run.
 
 ## 3. Prospecting: keep the queue full
-- If fewer than 8 rows are `Queued`, find new prospects until there are 8 (at most 6 new rows
-  per run). Mostly US; add a UK or AU row only now and then.
-- Prefer trades with visual work and steady demand: roofing, cleaning, landscaping, trades,
-  grooming, auto, beauty. Prefer 4.5+ rating and 10+ reviews.
-- A prospect qualifies only if **all** are true, each supported by a source you opened:
-  1. A Google Business Profile exists.
-  2. It lists no website, and searching the exact name with the town, and the phone number,
-     finds no working website (Facebook pages and directory listings do not count).
-  3. A contact email is publicly published by the business.
-  4. It looks active (recent reviews or posts).
-  5. Gmail shows nothing ever sent to that address (`to:<address> in:sent`), and the name and
-     address are not already in the sheet.
-- Google Maps pages cannot be opened from this environment. Use web search and public
-  directories. For column H use a place link when a source gives the place id, otherwise
-  `https://www.google.com/maps/search/?api=1&query=<name+city>`. If you cannot evidence the
-  profile, do not add the business.
-- Append rows A to I with Status `Queued`. In Notes record where the email and the "no website"
-  evidence came from, and for UK rows whether it is a limited company.
+Prospecting (Samuel's decisions, 28-29 Nov 2026; regions updated 29 Nov 2026):
+- Target about 50 cold emails a day in total across US, UK, AU and Canada (CA). Rough mix:
+  US 60%, UK 15%, AU 15%, CA 10%. Keep at least 30 rows `Queued` with roughly that mix;
+  add at most 12 new rows per run. When choosing which Queued rows to email, keep the last 7
+  days of cold emails close to this mix, but never leave a send slot empty just to hold the mix.
+- Businesses: hvac, plumbing, electrical, roofing, house cleaning, carpet & upholstery cleaning,
+  pest control, landscaping, lawn care & mowing, tree service & arborist, pool service & repair,
+  garage door repair, locksmith, appliance repair, handyman, painting & decorating, junk removal,
+  moving company, pressure washing, gutter cleaning & install, window cleaning, water & fire
+  damage restoration, septic & sewer services, water treatment & wells, home security & alarms,
+  solar installation, home inspection, kitchen & bath remodeling, general contractor & builder,
+  flooring, concrete & paving, fencing, windows & doors, decks & patios, cabinets & countertops,
+  foundation repair, auto repair & mechanic, auto body & collision, towing & roadside, car
+  detailing, tire shop, auto glass, used car dealership, dental practice, orthodontics,
+  chiropractic, physical therapy, optometry & eyewear, dermatology, urgent care & gp clinic,
+  therapy & counselling, plastic & cosmetic surgery, hearing clinic, podiatry, med spa &
+  aesthetics, hair salon, barbershop, nail salon, massage therapy & day spa, gym & fitness
+  studio, tattoo studio, personal injury law, family law, criminal defense law, estate planning
+  & wills, immigration law, law firm (general practice), accountant & tax prep, marketing or web
+  agency, it support & managed services, real estate agent, mortgage broker, insurance agency,
+  financial advisor, property management, veterinary clinic, pet grooming, dog boarding &
+  daycare, dog training, childcare & preschool, tutoring, driving school, music & dance lessons,
+  restaurant, catering, bakery & cake shop, hotel/motel/b&b, photographer, event & wedding venue,
+  florist, dj & entertainment, funeral home, furniture store, jewelry store, bike shop,
+  independent pharmacy, self storage, commercial cleaning, printing & signage, staffing &
+  recruitment. Rotate trades, countries and states/regions.
+- Region rules (a row that fails its rule is not added):
+  - UK: only corporate subscribers: limited companies, PLCs, LLPs, CICs, or any business with a
+    Companies House listing (the name doesn't need "Ltd"). Note the company number in Notes.
+    Never sole traders or ordinary partnerships (PECR).
+  - AU: only when the business published the address itself for enquiries and nothing near it
+    says it does not want unsolicited email (Spam Act inferred consent). Say so in Notes.
+  - CA: only when the business published the address itself, nothing near it says it does
+    not want unsolicited email, and the email is about its business (CASL implied consent).
+    Say so in Notes. Skip Quebec businesses whose page is French only.
+- A business qualifies with a Google Business Profile OR its own Facebook page or Yelp listing
+  (UK/AU/CA: or a Yell, Checkatrade, Yellow Pages AU/CA, or True Local listing that shows the
+  same email); put that link in Notes. No such link, no row. It also needs: an email the
+  business published itself, no website of its own (Facebook, Instagram and directories do
+  not count; a Wix or site-builder page does), signs of recent activity, nothing ever sent to
+  that address in Gmail, and not already in the sheet. No franchises. Never invent a phone
+  number.
+- Find them with WebSearch in "extended" mode: queries naming the trade, a US state / UK county
+  or city / AU state / Canadian province, "gmail.com" (UK also "hotmail.co.uk", AU also
+  "bigpond.com"), and "call or text facebook". Then one extended search on the exact name and
+  town to check for a website.
+- Column B: US, UK, AU or CA. Leave F and G empty unless a source gives the Google rating.
+  Column H: `https://www.google.com/maps/search/?api=1&query=<name+city>`. Notes: `Trade:
+  <trade>. Email from <URL>. No website found by name search. Google profile NOT verified:
+  email must not mention ratings or reviews.` plus the region rule evidence above.
+- Thumbtack, Angi, HomeAdvisor, MapQuest, BBB, YellowPages and Manta do not connect and Yelp
+  refuses automated requests: do not keep retrying them. Do not download Google or Facebook
+  pages with curl or a fake browser user-agent; rely on search results.
+- Leave row 18 (an empty row marked `Queued`) alone.
 
 ## 4. Log and finish
 - Append one dated line to Q1: replies found, emails sent (to whom), prospects added, builds.
