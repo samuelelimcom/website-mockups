@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site } from '../data/site.js';
+---
+<Base title="Get a free quote" description={`Request a free pressure washing quote from ${site.name} in ${site.city}, ${site.region}: homes, driveways, trucks and fleets.`} path="/quote/">
+  <section class="sec">
+    <div class="wrap split">
+      <div class="sec__head">
+        <p class="eyebrow">Free quote · {site.city}, {site.region}</p>
+        <h1>Tell us what is dirty. We will tell you what it costs.</h1>
+        <p class="lede">House, driveway, one work truck or the whole fleet. Prefer to talk? Call <a href={`tel:${site.phoneHref}`}><strong>{site.phoneDisplay}</strong></a>.</p>
+        <a class="link" href={site.facebook} rel="noopener">See recent jobs on Facebook →</a>
+      </div>
+      <QuoteForm heading="Your free quote" />
+    </div>
+  </section>
+</Base>

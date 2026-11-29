@@ -1,0 +1,149 @@
+---
+// Multi-step quote request. DEMO ONLY: it validates and shows a success state
+// but sends nothing, because this preview is not operated by the business.
+import { site } from '../data/site.js';
+const { preselect = '', heading = 'Get a free quote', id = 'quote' } = Astro.props;
+const jobs = [
+  ['house', 'House / siding'],
+  ['driveway', 'Driveway / sidewalk'],
+  ['truck', 'Truck, van or trailer'],
+  ['patio', 'Patio, deck or fence'],
+  ['other', 'Something else'],
+];
+---
+<section class="quote" id={id}>
+  <div class="quote__head">
+    <h2>{heading}</h2>
+    <p>Three quick taps. A real person in {site.city} gets back to you.</p>
+  </div>
+  <form class="qf" data-quote novalidate>
+    <ol class="qf__steps" aria-hidden="true"><li class="is-on">What</li><li>Details</li><li>You</li></ol>
+
+    <fieldset class="qf__panel is-on" data-step="0">
+      <legend>What needs a wash?</legend>
+      <div class="chips">
+        {jobs.map(([v, l]) => (
+          <label class="chip"><input type="checkbox" name="job" value={l} data-job={v} checked={v === preselect} /><span>{l}</span></label>
+        ))}
+      </div>
+      <p class="qf__err" data-err hidden>Pick at least one so the quote is for the right job.</p>
+      <div class="qf__nav"><button class="btn" type="button" data-next>Next</button></div>
+    </fieldset>
+
+    <fieldset class="qf__panel" data-step="1">
+      <legend>A few details</legend>
+      <div class="seg" role="group" aria-label="Who is it for">
+        <span class="seg__l">It is for</span>
+        {['My home', 'My business'].map((v, i) => (
+          <label><input type="radio" name="for" value={v} checked={i === (preselect === 'truck' ? 1 : 0)} /><span>{v}</span></label>
+        ))}
+      </div>
+      <div class="seg" role="group" aria-label="Number of vehicles" data-veh>
+        <span class="seg__l">Vehicles</span>
+        {['1', '2 to 5', '6 to 15', '16+'].map((v, i) => (
+          <label><input type="radio" name="vehicles" value={v} checked={i === 0} /><span>{v}</span></label>
+        ))}
+      </div>
+      <div class="seg" role="group" aria-label="Storeys" data-home>
+        <span class="seg__l">Storeys</span>
+        {['1', '2', '3+'].map((v, i) => (
+          <label><input type="radio" name="storeys" value={v} checked={i === 0} /><span>{v}</span></label>
+        ))}
+      </div>
+      <div class="seg" role="group" aria-label="Timing">
+        <span class="seg__l">When</span>
+        {['This week', 'This month', 'Regular schedule'].map((v, i) => (
+          <label><input type="radio" name="when" value={v} checked={i === 1} /><span>{v}</span></label>
+        ))}
+      </div>
+      <div class="qf__nav">
+        <button class="btn btn--ghost" type="button" data-back>Back</button>
+        <button class="btn" type="button" data-next>Next</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="qf__panel" data-step="2">
+      <legend>Where should the quote go?</legend>
+      <p class="qf__sum" data-summary></p>
+      <div class="fields">
+        <label>Name<input name="name" autocomplete="name" required /></label>
+        <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+() .-]{7,}" /></label>
+        <label class="wide">Street or area in {site.city} <small>(optional)</small><input name="area" autocomplete="street-address" /></label>
+        <label class="wide">Anything else? <small>(optional)</small><textarea name="notes" rows="2"></textarea></label>
+      </div>
+      <p class="qf__err" data-err hidden>Add your name and a phone number so the quote can reach you.</p>
+      <div class="qf__nav">
+        <button class="btn btn--ghost" type="button" data-back>Back</button>
+        <button class="btn" type="submit">Send my request</button>
+      </div>
+    </fieldset>
+
+    <div class="qf__done" data-done hidden tabindex="-1">
+      <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0e6f74"/><path d="M14 24.500l7 7 13-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>That is how easy it would be.</h3>
+      <p data-done-sum></p>
+      <p class="qf__demo">This is a concept preview, so nothing was sent. On the live site this request would go straight to {site.short} the moment you press send.</p>
+      <a class="btn btn--ghost" href={`tel:${site.phoneHref}`}>Call {site.phoneDisplay} instead</a>
+    </div>
+  </form>
+</section>
+<script>
+  document.querySelectorAll('[data-quote]').forEach((form) => {
+    const panels = [...form.querySelectorAll('[data-step]')];
+    const dots = [...form.querySelectorAll('.qf__steps li')];
+    let step = 0;
+    const picked = () => [...form.querySelectorAll('input[name=job]:checked')];
+    const jobs = () => picked().map((i) => i.value);
+    const hasTruck = () => picked().some((i) => i.dataset.job === 'truck');
+    const hasHome = () => picked().some((i) => i.dataset.job === 'house');
+    function adapt() {
+      form.querySelector('[data-veh]').hidden = !hasTruck();
+      form.querySelector('[data-home]').hidden = !hasHome();
+    }
+    const summary = () => {
+      const d = new FormData(form);
+      const bits = [jobs().join(', '), String(d.get('for')).toLowerCase()];
+      if (hasTruck()) bits.push(`${d.get('vehicles')} vehicle${d.get('vehicles') === '1' ? '' : 's'}`);
+      if (hasHome()) bits.push(`${d.get('storeys')} storey${d.get('storeys') === '1' ? '' : 's'}`);
+      bits.push(String(d.get('when')).toLowerCase());
+      return bits.join(' · ');
+    };
+    function show(n) {
+      step = n;
+      adapt();
+      panels.forEach((p, i) => p.classList.toggle('is-on', i === n));
+      dots.forEach((d, i) => { d.classList.toggle('is-on', i === n); d.classList.toggle('is-past', i < n); });
+      if (n === 2) form.querySelector('[data-summary]').textContent = summary();
+      panels[n].querySelector('legend')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    function valid(n) {
+      const err = panels[n].querySelector('[data-err]');
+      let ok = true;
+      if (n === 0) ok = jobs().length > 0;
+      if (n === 2) ok = [...panels[2].querySelectorAll('input[required]')].every((i) => i.checkValidity());
+      if (err) err.hidden = ok;
+      return ok;
+    }
+    form.addEventListener('change', (e) => {
+      if (e.target.name === 'job' && e.target.dataset.job === 'truck' && e.target.checked) {
+        const biz = form.querySelector('input[name=for][value="My business"]'); if (biz) biz.checked = true;
+      }
+      adapt();
+    });
+    adapt();
+    form.addEventListener('click', (e) => {
+      if (e.target.closest('[data-next]') && valid(step)) show(step + 1);
+      if (e.target.closest('[data-back]')) show(step - 1);
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!valid(2)) return;
+      const name = String(new FormData(form).get('name')).trim().split(' ')[0];
+      panels.forEach((p) => p.classList.remove('is-on'));
+      form.querySelector('.qf__steps').hidden = true;
+      const done = form.querySelector('[data-done]');
+      form.querySelector('[data-done-sum]').textContent = `Thanks, ${name}. Your request: ${summary()}.`;
+      done.hidden = false; done.focus();
+    });
+  });
+</script>

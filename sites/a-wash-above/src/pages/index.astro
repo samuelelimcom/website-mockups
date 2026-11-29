@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site, services } from '../data/site.js';
+const strip = ['Box trucks', 'Vinyl siding', 'Driveways', 'Work vans', 'Sidewalks', 'Trailers', 'Brick', 'Patios', 'Fleets'];
+---
+<Base title={`Pressure washing for homes and work trucks in ${site.city}, ${site.region}`} description={`${site.name}: house washing, driveway and sidewalk cleaning, and truck and fleet washing in ${site.area}.`} path="/">
+  <section class="story" id="story">
+    <Stage surface="truck" mode="scroll" track="#story" class="story__stage" label="A 3D white box truck covered in road film, being pressure washed clean as you scroll" />
+    <div class="story__chapters">
+      <article class="chapter chapter--hero">
+        <div class="card">
+          <p class="eyebrow">Pressure washing · {site.city}, {site.region}</p>
+          <h1>Rise above <span class="hl">the grime.</span></h1>
+          <p>Homes, driveways and work trucks across {site.city}, washed at the right pressure for each surface. Scroll down and watch a truck come clean.</p>
+          <div class="actions">
+            <a class="btn" href="#quote">Get a free quote</a>
+            <a class="btn btn--ghost" href={`tel:${site.phoneHref}`}>Call {site.phoneDisplay}</a>
+          </div>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">01 · Every mile leaves something</p>
+          <h2>White trucks do not stay white on the Gulf Coast.</h2>
+          <p>Road spray, exhaust film and two lovebug seasons a year bake on in the heat. It builds so slowly the crew stops seeing it. Customers do not.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">02 · One pass, top to bottom</p>
+          <h2>Loosen it first. Then let the water carry it off.</h2>
+          <p>A detergent breaks the film down, then even passes from the roofline down rinse it away, so nothing runs back over clean paint.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">03 · The reveal</p>
+          <h2>Your name, readable from across the lot again.</h2>
+          <p>A clean truck says the work will be done properly. The same goes for the house your customers see from the street.</p>
+          <div class="actions"><a class="btn" href="#quote">Quote my wash</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true"><div class="strip__in">{[...strip, ...strip].map((w) => <span>{w}</span>)}</div></div>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Two kinds of customer, one standard</p>
+        <h2>Whether it parks in a driveway or runs a route.</h2>
+      </div>
+      <div class="duo">
+        <div class="duo__card">
+          <span class="tag">At home</span>
+          <h3>Siding, driveways, sidewalks, patios</h3>
+          <p>Mildew, pollen and oak stains washed off with low pressure where the surface is delicate and real pressure where the concrete can take it.</p>
+          <a class="link" href="/services/house-washing/">House washing →</a>
+        </div>
+        <div class="duo__card duo__card--dark">
+          <span class="tag">For business</span>
+          <h3>Box trucks, vans, trailers, storefronts</h3>
+          <p>Washed on a schedule that fits your routes, so the trucks keep earning and keep looking like the business behind them.</p>
+          <a class="link" href="/services/truck-fleet-washing/">Truck &amp; fleet washing →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="services">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Services</p>
+        <h2>Pick what is bothering you.</h2>
+      </div>
+      <div class="rows">
+        {services.map((s, i) => (
+          <a class="row" href={`/services/${s.slug}/`}>
+            <span class="row__n">0{i + 1}</span>
+            <div class={`swatch swatch--${s.surface}`}></div>
+            <div class="row__body">
+              <span class="tag">{s.kicker}</span>
+              <h3>{s.name}</h3>
+              <p>{s.short}</p>
+            </div>
+            <span class="row__go" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="wrap work__in">
+      <div>
+        <p class="eyebrow eyebrow--light">Recent work</p>
+        <h2>See the latest before-and-afters on Facebook.</h2>
+        <p>Every job gets posted. Have a scroll, then tell us what yours looks like.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn--light" href={site.facebook} rel="noopener">Open the Facebook page</a>
+        <a class="btn btn--ghost-light" href={`tel:${site.phoneHref}`}>Call {site.phoneDisplay}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap split">
+      <div class="sec__head">
+        <p class="eyebrow">How it works</p>
+        <h2>Dirty to done in three steps.</h2>
+        <ol class="steps steps--stack">
+          <li><h3>Tell us what needs washing</h3><p>The form takes thirty seconds, or call and talk it through.</p></li>
+          <li><h3>Get a clear price</h3><p>One quote for the job you described, before anything starts.</p></li>
+          <li><h3>Come back to clean</h3><p>Most homes and small fleets are done in a single visit.</p></li>
+        </ol>
+      </div>
+      <QuoteForm />
+    </div>
+  </section>
+</Base>
