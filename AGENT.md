@@ -28,7 +28,7 @@ and later takes a monthly SEO retainer. Everything you make should serve that, h
 | On/off switch | Cell `Prospects!T1`. Anything other than `ON` means stop immediately. |
 | Mailbox | `samlim@samuelelim.com` (sends outreach; reply drafts only) |
 | Code | This repository. One folder per prospect in `sites/<slug>/`. |
-| Hosting | Vercel, one project per prospect, via `tools/deploy.mjs` |
+| Hosting | Vercel account `samlim-5223`, one project per prospect (`preview-<slug>`), via `tools/deploy.mjs` |
 | Mockup address | `https://preview-<slug>.vercel.app` |
 | Volume | Per run: up to 2 cold emails + up to 2 follow-ups. At most 100 sent per calendar day (UTC) |
 | Region mix | US first. At most 1 UK or AU email in every 10. |
@@ -101,13 +101,21 @@ Samuel already sent Justin the reply (2026-11-29 00:10 UTC) with the link
 https://carolina-gutter.samuelelim.com, so that one subdomain has to work. Do this once, after
 step 0 and before step 2; it is finished when Q41 contains `carolina-gutter.samuelelim.com live`.
 When that is true, skip this section. Create no draft and send no email for this task.
-- `curl -s https://api.vercel.com/v5/domains/samuelelim.com` must not be an error; if it is,
-  write it in Q1, notify Samuel and skip.
+- `curl -s -o /dev/null -w '%{http_code}' https://api.vercel.com/v2/user` must print `200`; if
+  not, write it in Q1, notify Samuel and skip.
 - `cd sites/carolina-gutter && npm install && npm run build`, then from the repo root
   `node tools/deploy.mjs --site sites/carolina-gutter --domain carolina-gutter.samuelelim.com`.
+  The Vercel token is from the `samlim-5223` account, which does not own samuelelim.com, so
+  Vercel may ask for a TXT record to prove ownership of this one subdomain.
 - On `DOMAIN_OK`: set K41 to that link, add `<date>: carolina-gutter.samuelelim.com live` to Q41
-  and notify Samuel: `The link you sent Justin now works.` Otherwise put what the script
-  printed in Q41 and notify Samuel.
+  and notify Samuel: `The link you sent Justin now works.`
+- On `DOMAIN_NEEDS_VERIFY …` or `DOMAIN_NEEDS_DNS …`: put the exact record the script printed at
+  the start of Q41 (`ADD AT NAMECHEAP: <record>`), put `https://preview-carolina-gutter.vercel.app`
+  in K41 as the working link, and notify Samuel with the record, once. On later runs, run the
+  deploy command again (at most once per run) until it prints `DOMAIN_OK`, without notifying
+  again for the same record.
+- If it says the subdomain is in use by another project or account, do not try to take it over:
+  record that in Q41, put the `vercel.app` link in K41 and notify Samuel.
 
 ## 1. Replies
 - For every row with Status `Emailed …` or `Followed up …`, search Gmail for messages **from** the address in D
