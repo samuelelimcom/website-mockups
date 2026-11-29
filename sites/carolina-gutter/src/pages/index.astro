@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site, services } from '../data/site.js';
+---
+<Base title={`Seamless gutters in ${site.city}, ${site.region}`} description={`${site.name}: seamless gutter installation, gutter cleaning and gutter guards for homes across ${site.area}.`} path="/">
+  <section class="story" id="story">
+    <Stage surface="install" mode="scroll" track="#story" class="story__stage" label="A 3D section of a brick house eave in the rain. As you scroll, a seamless gutter forms along the fascia and carries the water to a downspout." />
+    <div class="story__chapters">
+      <article class="chapter chapter--hero">
+        <div class="card">
+          <p class="eyebrow">Seamless gutters · {site.city}, {site.region}</p>
+          <h1>One piece, end to end. Rain goes where you tell it.</h1>
+          <p>Gutters formed on site to the exact length of your roofline, for homes across {site.area}.</p>
+          <div class="actions">
+            <a class="btn" href="#quote">Get a free estimate</a>
+            <a class="btn btn--ghost" href="#seamless">Why seamless?</a>
+          </div>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">01 · THE STORM</p>
+          <h2>Without a gutter, the roof just pours it on the beds.</h2>
+          <p>Every inch of rain on a roof has to go somewhere. With nothing at the edge, it sheets off, digs a trench in the mulch and soaks the ground right against your foundation.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">02 · ONE CONTINUOUS RUN</p>
+          <h2>Formed at your house, in one length.</h2>
+          <p>A seamless gutter comes out of the machine as a single piece, cut to your eave. No joints along the run, so nothing to dry out, drip or pull apart.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">03 · THE SAME RAIN</p>
+          <h2>Caught, carried and sent away from the house.</h2>
+          <p>The gutter takes the water along the fascia to a downspout, and the downspout puts it out on a splash block, clear of the foundation. Dry beds, sound fascia, a drier crawlspace.</p>
+          <div class="actions"><a class="btn" href="#quote">Price my gutters</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="seamless">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Why seamless</p>
+        <h2>Count the joints. That is where gutters leak.</h2>
+        <p class="lede">Same 40-foot wall, two ways to put a gutter on it.</p>
+      </div>
+      <div class="compare">
+        <figure class="run run--sectional">
+          <svg viewBox="0 0 400 70" role="img" aria-label="Sectional gutter: a 40 foot run made of four 10 foot pieces with three joints">
+            <rect x="8" y="18" width="384" height="26" rx="3" class="run__body"/>
+            <g class="run__joint"><rect x="102" y="12" width="12" height="38" rx="2"/><rect x="198" y="12" width="12" height="38" rx="2"/><rect x="294" y="12" width="12" height="38" rx="2"/></g>
+            <g class="run__drip"><path d="M108 54c0 4-3 6-3 9a3 3 0 0 0 6 0c0-3-3-5-3-9z"/><path d="M204 54c0 4-3 6-3 9a3 3 0 0 0 6 0c0-3-3-5-3-9z"/><path d="M300 54c0 4-3 6-3 9a3 3 0 0 0 6 0c0-3-3-5-3-9z"/></g>
+          </svg>
+          <figcaption><b>Sectional</b><span>Short pieces sealed together. Three joints on this wall, each one held by caulk.</span></figcaption>
+        </figure>
+        <figure class="run run--seamless">
+          <svg viewBox="0 0 400 70" role="img" aria-label="Seamless gutter: the same 40 foot run as one piece with no joints">
+            <rect x="8" y="18" width="384" height="26" rx="3" class="run__body"/>
+          </svg>
+          <figcaption><b>Seamless</b><span>One piece, formed to length on site. Zero joints along the run.</span></figcaption>
+        </figure>
+      </div>
+      <div class="grid grid--3 facts">
+        <div class="tile"><h3>Fewer places to fail</h3><p>Seams only where a gutter has to turn a corner, end or drop into a downspout.</p></div>
+        <div class="tile"><h3>Cut to your house</h3><p>Measured off your own eave, not pieced together from stock lengths.</p></div>
+        <div class="tile"><h3>Cleaner lines</h3><p>No overlaps every ten feet, so the roofline reads as one clean edge from the street.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="services">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Services</p>
+        <h2>Put in, cleaned out, kept clear.</h2>
+      </div>
+      <div class="grid grid--3">
+        {services.map((s, i) => (
+          <a class="tile svc" href={`/services/${s.slug}/`}>
+            <div class={`profile profile--${s.variant}`} aria-hidden="true">
+              <svg viewBox="0 0 120 70"><path class="profile__k" d="M20 10v38h34l7-4-1-8 6-7 4-10v-9h-4"/><path class="profile__x" d={s.variant === 'clean' ? 'M28 40c6-6 14-4 18-10M30 44c8-2 14 2 22-4' : s.variant === 'guard' ? 'M18 8l56 0' : 'M86 26h24'} /></svg>
+              <span>0{i + 1}</span>
+            </div>
+            <div class="svc__body">
+              <span class="tag">{s.kicker}</span>
+              <h3>{s.name}</h3>
+              <p>{s.short}</p>
+              <span class="svc__go">How it works →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="local">
+    <div class="wrap local__in">
+      <div>
+        <p class="eyebrow eyebrow--light">Local to {site.city}</p>
+        <h2>Built for Lincoln County rain and Lincoln County trees.</h2>
+        <p>Summer thunderstorms dump a lot of water fast, and fall brings a roof full of oak and pine. Gutters here have to carry the first and survive the second.</p>
+      </div>
+      <div class="local__links">
+        <a class="btn btn--copper" href={site.gbp} rel="noopener">See {site.short} on Google Maps</a>
+        <a class="btn btn--line" href={site.facebook} rel="noopener">Recent work on Facebook</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap split">
+      <div class="sec__head">
+        <p class="eyebrow">How it works</p>
+        <h2>From soggy beds to a dry foundation in three steps.</h2>
+        <ol class="steps steps--stack">
+          <li><h3>Tell us about the house</h3><p>A minute on the form: what you need and roughly how much roofline.</p></li>
+          <li><h3>Get a clear estimate</h3><p>The roofline is measured and you get one number for the job you asked about.</p></li>
+          <li><h3>Watch it get formed</h3><p>The gutter is rolled out at your house and hung the same visit.</p></li>
+        </ol>
+      </div>
+      <QuoteForm />
+    </div>
+  </section>
+</Base>

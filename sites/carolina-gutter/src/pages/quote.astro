@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site } from '../data/site.js';
+---
+<Base title="Get a free estimate" description={`Request a free seamless gutter estimate from ${site.name} in ${site.city}, ${site.region}.`} path="/quote/">
+  <section class="sec">
+    <div class="wrap split">
+      <div class="sec__head">
+        <p class="eyebrow">Free estimate · {site.city}, {site.region}</p>
+        <h1>Tell us where the water goes now. We will tell you what fixing it costs.</h1>
+        <p class="lede">New seamless gutters, a full replacement, a cleaning or guards. One short form covers all of them.</p>
+        <ul class="ticks">
+          <li>Measured off your own roofline</li>
+          <li>One clear number for the job you asked about</li>
+          <li>Serving {site.area}</li>
+        </ul>
+      </div>
+      <QuoteForm heading="Your free estimate" />
+    </div>
+  </section>
+</Base>
