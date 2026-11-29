@@ -264,7 +264,8 @@ Only the reply drafts in B6 carry the signature.
 - Prefer trades with visual work and steady demand: roofing, cleaning, landscaping, trades,
   grooming, auto, beauty. Prefer 4.5+ rating and 10+ reviews.
 - A prospect qualifies only if **all** are true, each supported by a source you opened:
-  1. A Google Business Profile exists.
+  1. The business has a public listing you can link to: a Google Business Profile, or a
+     Facebook page or Yelp listing of its own (put that link in Notes).
   2. It lists no website, and searching the exact name with the town, and the phone number,
      finds no working website (Facebook pages and directory listings do not count).
   3. A contact email is publicly published by the business.
@@ -273,8 +274,12 @@ Only the reply drafts in B6 carry the signature.
      address are not already in the sheet.
 - Google Maps pages cannot be opened from this environment. Use web search and public
   directories. For column H use a place link when a source gives the place id, otherwise
-  `https://www.google.com/maps/search/?api=1&query=<name+city>`. If you cannot evidence the
-  profile, do not add the business.
+  `https://www.google.com/maps/search/?api=1&query=<name+city>`. Extended web search that
+  asks for the trade, state, "gmail.com" and "call or text facebook" tends to surface Facebook
+  pages that publish an email. If there is neither a Google profile nor a Facebook or Yelp
+  link you can give, do not add the business. When the Google profile is not verified, leave
+  F and G empty and write `Google profile NOT verified: email must not mention ratings or
+  reviews` in Notes; the cold email then uses the plain pattern without ratings or reviews.
 - Append rows A to I with Status `Queued`. In Notes record where the email and the "no website"
   evidence came from, and for UK rows whether it is a limited company.
 
