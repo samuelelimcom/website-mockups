@@ -3,7 +3,7 @@
 // and prints the public link.
 //   node tools/deploy.mjs --site sites/<slug> [--domain <slug>.samuelelim.com]
 // With --domain the subdomain is attached to the project and its DNS state is
-// printed on a second line: DOMAIN_OK, or DOMAIN_NEEDS_DNS with the record to add.
+// printed on a second line: DOMAIN_OK, DOMAIN_NEEDS_VERIFY (TXT record) or DOMAIN_NEEDS_DNS.
 //
 // Auth: the cloud environment holds the Vercel token as a network secret for
 // api.vercel.com and adds it to requests itself, so no token is stored here.
@@ -84,8 +84,22 @@ if (domain && d.projectId) {
     console.log(`DOMAIN_FAILED ${domain}: HTTP ${add.status} ${JSON.stringify(add.json.error || add.json)}`);
     process.exit(0);
   }
-  const cfg = api('GET', `/v6/domains/${domain}/config`).json;
+  // samuelelim.com has a wildcard CNAME (* -> cname.vercel-dns.com) at Namecheap, and the token
+  // belongs to the Vercel account that owns samuelelim.com, so new subdomains should verify on
+  // their own. Ask Vercel to verify and wait up to ~5 minutes for it before reporting.
   const sub = domain.split('.')[0];
-  if (cfg && cfg.misconfigured === false) console.log(`DOMAIN_OK https://${domain}`);
-  else console.log(`DOMAIN_NEEDS_DNS https://${domain} -> add DNS record: CNAME ${sub} -> cname.vercel-dns.com (then Vercel issues the certificate within minutes)`);
+  const sleep = (ms) => execFileSync('sleep', [String(ms / 1000)]);
+  let cfg = {}, pd = {};
+  for (let i = 0; i < 20; i++) {
+    api('POST', `/v9/projects/${d.projectId}/domains/${domain}/verify`);
+    pd = api('GET', `/v9/projects/${d.projectId}/domains/${domain}`).json || {};
+    cfg = api('GET', `/v6/domains/${domain}/config`).json || {};
+    if (pd.verified && cfg.misconfigured === false) break;
+    sleep(15000);
+  }
+  if (pd.verified && cfg.misconfigured === false) console.log(`DOMAIN_OK https://${domain}`);
+  else if (!pd.verified) {
+    const v = (pd.verification || [])[0] || {};
+    console.log(`DOMAIN_NEEDS_VERIFY https://${domain} -> Vercel does not own samuelelim.com in this account. Add DNS record: TXT ${(v.domain || '_vercel').replace('.samuelelim.com', '')} = ${v.value || '?'} (permanent fix: use a token from the Vercel account that owns samuelelim.com)`);
+  } else console.log(`DOMAIN_NEEDS_DNS https://${domain} -> add DNS record: CNAME ${sub} -> cname.vercel-dns.com (or a wildcard CNAME * -> cname.vercel-dns.com)`);
 }
