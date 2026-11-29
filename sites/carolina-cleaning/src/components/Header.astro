@@ -1,0 +1,30 @@
+---
+import { site, services } from '../data/site.js';
+const { path = '/' } = Astro.props;
+---
+<header class="top">
+  <a class="brand" href="/" aria-label={`${site.name} home`}>
+    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+      <path d="M16 2.500c1.300 7.400 4.100 10.200 11.500 11.500-7.400 1.300-10.200 4.100-11.500 11.500C14.700 18.100 11.900 15.300 4.500 14 11.900 12.700 14.700 9.900 16 2.500z" fill="currentColor"/>
+      <path d="M25.500 21.500c.5 2.600 1.400 3.500 4 4-2.600.5-3.500 1.400-4 4-.5-2.600-1.400-3.500-4-4 2.600-.5 3.500-1.400 4-4z" fill="#e8674f"/>
+    </svg>
+    <span><b>{site.short}</b><i>{site.tagline}</i></span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Main">
+    {services.map((s) => (
+      <a href={`/services/${s.slug}/`} aria-current={path === `/services/${s.slug}/` ? 'page' : undefined}>{s.nav}</a>
+    ))}
+    <a href="/#area">Areas we cover</a>
+    <a class="btn btn--sm" href="/quote/">Free quote</a>
+  </nav>
+  <a class="top__call" href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>
+  <button class="menu" type="button" aria-controls="nav" aria-expanded="false"><span></span><span></span><i class="sr">Menu</i></button>
+</header>
+<script>
+  const btn = document.querySelector('.menu'), nav = document.getElementById('nav');
+  btn?.addEventListener('click', () => {
+    const open = nav.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  nav?.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); } });
+</script>

@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site, services, rooms, towns } from '../data/site.js';
+---
+<Base title={`House cleaning in ${site.city}, ${site.region}`} description={`${site.name}: family-owned house cleaning in ${site.city}, serving ${site.area}. Regular cleaning, deep cleaning and move-in / move-out cleaning.`} path="/">
+  <section class="story" id="story">
+    <Stage surface="counter" mode="scroll" track="#story" class="story__stage" label="A 3D kitchen counter with coffee rings and crumbs on it, being wiped clean by a cloth until it shines" />
+    <div class="story__chapters">
+      <article class="chapter chapter--hero">
+        <div class="card">
+          <p class="eyebrow">Family-owned house cleaning · {site.city}, {site.region}</p>
+          <h1>Come home to a house that's <em>already done.</em></h1>
+          <p>Regular, deep and move-out cleaning across {site.area}, from a local family business.</p>
+          <div class="actions">
+            <a class="btn" href="#quote">Get a free quote</a>
+            <a class="btn btn--ghost" href={`tel:${site.phoneHref}`}>Call {site.phoneDisplay}</a>
+          </div>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">01 · Life leaves a mark</p>
+          <h2>It builds up one busy week at a time.</h2>
+          <p>Coffee rings, crumbs, a film on the counters you stop noticing. Add beach sand and salt air, and a home near the coast gets ahead of you faster than anyone has time for.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">02 · One careful pass</p>
+          <h2>Then someone takes it off your list.</h2>
+          <p>Surface by surface, room by room, the same way on every visit. Nothing skipped because the day got long.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">03 · The feeling</p>
+          <h2>That is the shine you remember.</h2>
+          <p>A clean kitchen changes how the whole house feels. Picture walking into it without having lifted a finger.</p>
+          <div class="actions"><a class="btn" href="#quote">See what your home would cost</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="About the business">
+    <div class="wrap facts__in">
+      <p><b>Family-owned</b><span>A local family business, not a franchise or a booking app.</span></p>
+      <p><b>Based in {site.city}</b><span>Serving homes across {site.area}.</span></p>
+      <p><b>One number to call</b><span><a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a> reaches the business directly.</span></p>
+      <p><b>See for yourself</b><span><a href={site.facebook} rel="noopener">Carolina Cleaning on Facebook</a></span></p>
+    </div>
+  </section>
+
+  <section class="sec" id="services">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Services</p>
+        <h2>Three ways to hand it over.</h2>
+        <p class="lede">Start with whichever fits today. Most homes begin with a deep clean and settle into regular visits.</p>
+      </div>
+      <ol class="rows">
+        {services.map((s, i) => (
+          <li>
+            <a class="row" href={`/services/${s.slug}/`}>
+              <span class="row__n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="row__t"><b>{s.name}</b><i>{s.kicker}</i></span>
+              <span class="row__d">{s.short}</span>
+              <span class="row__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec band" id="checklist">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Room by room</p>
+        <h2>What a visit looks after.</h2>
+        <p class="lede">An example checklist for a regular clean. Yours is agreed with you, so the things you care about most always get done.</p>
+      </div>
+      <div class="rooms" data-rooms>
+        <div class="rooms__tabs" role="tablist" aria-label="Rooms">
+          {rooms.map(([name], i) => (
+            <button type="button" role="tab" id={`tab-${i}`} aria-controls={`room-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{name}</button>
+          ))}
+        </div>
+        {rooms.map(([name, list], i) => (
+          <div class="rooms__panel" role="tabpanel" id={`room-${i}`} aria-labelledby={`tab-${i}`} hidden={i !== 0}>
+            <h3>{name}</h3>
+            <ul>{list.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap split">
+      <div class="sec__head">
+        <p class="eyebrow">How it works</p>
+        <h2>From "I should really" to done, in three steps.</h2>
+        <ol class="steps steps--stack">
+          <li><h3>Tell us about your home</h3><p>A minute on the form, or a quick call.</p></li>
+          <li><h3>Get a clear quote</h3><p>One price for the home and the clean you described.</p></li>
+          <li><h3>Come home to it done</h3><p>On the day you were told, the way you asked.</p></li>
+        </ol>
+      </div>
+      <QuoteForm />
+    </div>
+  </section>
+
+  <section class="sec area" id="area">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Areas we cover</p>
+        <h2>Both sides of the state line.</h2>
+        <p class="lede">{site.name} is based in {site.city} and serves Horry County, SC and Brunswick County, NC.</p>
+      </div>
+      <ul class="towns">{towns.map((t) => <li>{t}</li>)}</ul>
+      <p class="area__note">Not sure if you are in range? Call <a href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a> and ask.</p>
+    </div>
+  </section>
+</Base>
+<script>
+  document.querySelectorAll('[data-rooms]').forEach((box) => {
+    const tabs = [...box.querySelectorAll('[role=tab]')], panels = [...box.querySelectorAll('[role=tabpanel]')];
+    const pick = (n, focus) => {
+      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === n)); t.tabIndex = i === n ? 0 : -1; });
+      panels.forEach((p, i) => { p.hidden = i !== n; });
+      if (focus) tabs[n].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); pick((i + 1) % tabs.length, true); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); pick((i + tabs.length - 1) % tabs.length, true); }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stage from '../../components/Stage.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import { site, services } from '../../data/site.js';
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const others = services.filter((o) => o.slug !== s.slug);
+const scene = {
+  counter: 'A 3D kitchen counter being wiped clean with a cloth',
+  tile: 'A 3D wall of bathroom tile with soap film being scrubbed clean with a sponge',
+  floor: 'A 3D oak floor with sandy footprints being mopped clean',
+}[s.surface];
+---
+<Base title={`${s.name} in ${site.city}, ${site.region}`} description={s.short} path={`/services/${s.slug}/`}>
+  <div class="wrap shero">
+    <div class="shero__text">
+      <p class="eyebrow">{s.kicker}</p>
+      <h1>{s.headline}</h1>
+      <p class="lede">{s.lede}</p>
+      <div class="actions">
+        <a class="btn" href="#quote">Get my quote</a>
+        <a class="btn btn--ghost" href={`tel:${site.phoneHref}`}>Call {site.phoneDisplay}</a>
+      </div>
+      <p class="shero__fact">Family-owned · {site.city}, {site.region} · {site.area}</p>
+    </div>
+    <Stage surface={s.surface} mode="auto" label={scene} />
+  </div>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__head"><p class="eyebrow">What is covered</p><h2>{s.whatTitle}.</h2></div>
+      <div class="grid grid--3">
+        {s.what.map(([t, d]) => <div class="tile"><h3>{t}</h3><p>{d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="wrap">
+      <div class="sec__head"><p class="eyebrow">How it goes</p><h2>Three steps, no surprises.</h2></div>
+      <ol class="steps">{s.steps.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap split">
+      <div>
+        <div class="sec__head"><p class="eyebrow">Good to know</p><h2>Questions people ask first.</h2></div>
+        <div class="faq">
+          {s.faqs.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+        </div>
+      </div>
+      <QuoteForm preselect={s.pre} heading={`Quote my ${s.pre === 'regular' ? 'regular clean' : s.pre === 'deep' ? 'deep clean' : 'move clean'}`} />
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="wrap">
+      <div class="sec__head"><p class="eyebrow">Also from {site.short}</p><h2>The other ways we can help.</h2></div>
+      <ol class="rows">
+        {others.map((o) => (
+          <li>
+            <a class="row" href={`/services/${o.slug}/`}>
+              <span class="row__n">+</span>
+              <span class="row__t"><b>{o.name}</b><i>{o.kicker}</i></span>
+              <span class="row__d">{o.short}</span>
+              <span class="row__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
