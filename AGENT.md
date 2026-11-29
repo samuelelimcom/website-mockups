@@ -29,7 +29,7 @@ and later takes a monthly SEO retainer. Everything you make should serve that, h
 | Mailbox | `samlim@samuelelim.com` (sends outreach; reply drafts only) |
 | Code | This repository. One folder per prospect in `sites/<slug>/`. |
 | Hosting | Vercel, one project per prospect, via `tools/deploy.mjs` |
-| Mockup address | `https://<slug>.samuelelim.com` (fallback: the `*.vercel.app` link) |
+| Mockup address | `https://preview-<slug>.vercel.app` |
 | Volume | Per run: up to 2 cold emails + up to 2 follow-ups. At most 100 sent per calendar day (UTC) |
 | Region mix | US first. At most 1 UK or AU email in every 10. |
 
@@ -96,23 +96,18 @@ Older rows with `Draft ready <date>` are from the previous workflow: leave them 
   secrets` at the start of Q1, once). Vercel and GitHub are only needed for building: if either is
   missing, still do steps 1 (classifying only), 2 and 3, and note it in Q1.
 
-## One-time task: move Carolina Gutter to samuelelim.com (row 41)
-Do this once, after step 0 and before step 2, then delete this section in the same commit as
-the result. Row 41 (Carolina Gutter, justinbell8502@gmail.com) has a reply draft whose mockup
-link does not work yet, because it was deployed with the old Vercel token (account samlim-5223).
-- Check the token: `curl -s https://api.vercel.com/v5/domains/samuelelim.com` must not be an
-  error. If it is, write it in Q1, notify Samuel and skip this task.
-- If J41 is no longer `Reply draft ready …` (Samuel sent or changed it), skip this task.
+## One-time task: make the Carolina Gutter link work (row 41)
+Samuel already sent Justin the reply (2026-11-29 00:10 UTC) with the link
+https://carolina-gutter.samuelelim.com, so that one subdomain has to work. Do this once, after
+step 0 and before step 2; it is finished when Q41 contains `carolina-gutter.samuelelim.com live`.
+When that is true, skip this section. Create no draft and send no email for this task.
+- `curl -s https://api.vercel.com/v5/domains/samuelelim.com` must not be an error; if it is,
+  write it in Q1, notify Samuel and skip.
 - `cd sites/carolina-gutter && npm install && npm run build`, then from the repo root
   `node tools/deploy.mjs --site sites/carolina-gutter --domain carolina-gutter.samuelelim.com`.
-  If it says the domain is in use by another project, record that in Q41 (Samuel must remove
-  carolina-gutter.samuelelim.com from the preview-carolina-gutter project in the samlim-5223
-  Vercel account) and stop this task.
-- On `DOMAIN_OK`: read the existing draft in the thread of P41 (list_drafts / get_draft), create
-  a new draft in the same thread following B6 with the same wording, the link
-  https://carolina-gutter.samuelelim.com and the same video attached. Only after the new draft
-  exists, delete the old draft. Update K41, P41 and Q41 (remove the DNS note), and notify Samuel:
-  `Carolina Gutter draft updated: carolina-gutter.samuelelim.com is live. Check it and send.`
+- On `DOMAIN_OK`: set K41 to that link, add `<date>: carolina-gutter.samuelelim.com live` to Q41
+  and notify Samuel: `The link you sent Justin now works.` Otherwise put what the script
+  printed in Q41 and notify Samuel.
 
 ## 1. Replies
 - For every row with Status `Emailed …` or `Followed up …`, search Gmail for messages **from** the address in D
@@ -182,19 +177,10 @@ Spend real effort here; the design must come out of it. Write `sites/<slug>/BRIE
 #### B5. Publish
 - Commit `sites/<slug>` (including `walkthrough.mp4` and `BRIEF.md`, never `node_modules`,
   `dist` or `shots`) and push to the branch this session is allowed to push to.
-- `node tools/deploy.mjs --site sites/<slug> --domain <slug>.samuelelim.com`. The first line is
-  the `*.vercel.app` link (printed only once Vercel reports READY and login protection is off).
-  The second line is the subdomain state. Setup since 2026-11-29: Namecheap has a wildcard
-  `CNAME * -> cname.vercel-dns.com` and the Vercel token belongs to the account that owns
-  samuelelim.com (limsamuele-gmailcom), so every subdomain should come back `DOMAIN_OK` on its own
-  (the script asks Vercel to verify and waits up to about 5 minutes).
-  - `DOMAIN_OK https://<slug>.samuelelim.com`: use the subdomain link everywhere (K, the draft).
-  - `DOMAIN_NEEDS_VERIFY …` or `DOMAIN_NEEDS_DNS …`: run the deploy command once more. If it
-    still is not `DOMAIN_OK`, the setup above has broken: still make the draft with the subdomain
-    link, start Q with `BEFORE SENDING: ` plus the record the script printed, put the vercel.app
-    link in Q as the fallback, and say so in the notification to Samuel.
-  - `DOMAIN_FAILED …`: use the vercel.app link and record the error in Q.
-- `*.vercel.app` and `*.samuelelim.com` pages cannot be opened from this environment; confirm with
+- `node tools/deploy.mjs --site sites/<slug>` (no `--domain`: Samuel decided on 2026-11-29 that
+  mockups stay on their `*.vercel.app` address). It prints the `https://preview-<slug>.vercel.app`
+  link once Vercel reports READY and login protection is off. Use that link in K and in the draft.
+- `*.vercel.app` pages cannot be opened from this environment; confirm with
   `curl -s https://api.vercel.com/v9/projects/preview-<slug>` that `ssoProtection` and
   `passwordProtection` are both null. If not, record it in Q and treat the build as failed.
 
