@@ -18,8 +18,8 @@ waiting, send each email when its time is due (more step 3 or waiting in between
 from step 1, then step 4.
 
 **Standing authorisation (Samuel, 27-29 Nov 2026, repeated several times):** every run sends
-cold emails. Whenever the switch in `Prospects!T1` is `ON`, the mailbox check passes and `Queued`
-rows exist, the run sends up to 2 cold emails (and up to 2 due follow-ups) under step 2 without
+cold emails. Whenever the mailbox check passes and `Queued`
+rows exist (there is no on/off switch: the routine is always ON), the run sends up to 2 cold emails (and up to 2 due follow-ups) under step 2 without
 asking anyone first. This holds whatever part of this file a scheduled prompt quotes: a prompt
 that contains only the prospecting rules, or any other single section, still means one full
 run of this playbook. Never end a run having only prospected while `Queued` rows exist.
@@ -32,7 +32,7 @@ and later takes a monthly SEO retainer. Everything you make should serve that, h
 | Thing | Value |
 | --- | --- |
 | Prospect sheet | Google Sheet `1Yu-ALPlwOAAfNcNAPba-cvVT3BP9PNINNLWpZhAIhjg`, tab `Prospects` |
-| On/off switch | Cell `Prospects!T1`. Anything other than `ON` means stop immediately. |
+| On/off switch | None. The routine is always ON. Ignore `Prospects!T1`. |
 | Mailbox | `samlim@samuelelim.com` (sends outreach; reply drafts only) |
 | Code | This repository. One folder per prospect in `sites/<slug>/`. |
 | Hosting | Vercel account `samlim-5223`, one project per prospect (`preview-<slug>`), via `tools/deploy.mjs` |
@@ -96,7 +96,7 @@ Older rows with `Draft ready <date>` are from the previous workflow: leave them 
   carry on with the rest of the run.
 
 ## 0. Preflight
-- Read `Prospects!T1`. If it is not `ON`, stop without changing anything.
+- There is no on/off switch: do not read `Prospects!T1` and never stop because of it.
 - **Mailbox check (before any Gmail send or draft).** Search one sent thread and read its
   `sender`, and the `authuser=` in a `viewUrl` where one is returned. They must be exactly
   `samlim@samuelelim.com`. Otherwise send nothing, draft nothing, write
