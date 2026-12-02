@@ -135,11 +135,9 @@ Mockup hosting (Samuel's decision, 29 Nov 2026, replaces all earlier hosting rul
 - After creating a reply draft, read it back. If Gmail has turned the mockup link into a
   `google.com/url?...` redirect, start Q with `BEFORE SENDING: replace the link with the one in
   K.` If the link is intact, leave that note out.
-- Carolina Gutter (row 41) is the one exception, described in AGENT.md: Samuel already sent
-  Justin the link `https://carolina-gutter.samuelelim.com`, so that single subdomain is attached
-  to `preview-carolina-gutter`. It is finished once Q41 contains
-  `carolina-gutter.samuelelim.com live`; then skip that section of AGENT.md. Create no draft and
-  send no email for it.
+- Carolina Gutter (row 45) is dropped (Samuel's decision, 2 Dec 2026): the
+  `carolina-gutter.samuelelim.com` link does not need to work. Do nothing for it: no deploys,
+  no domain checks, no drafts, no emails, no notifications.
 - Leave the five older mockups (Spotless, Greater A Lawncare, Hale's Tree Service, Patriotic
   Pressure Washing, Pole Clean) and their rows alone unless Samuel asks.
 

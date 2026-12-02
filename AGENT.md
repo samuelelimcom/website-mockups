@@ -85,8 +85,7 @@ Older rows with `Draft ready <date>` are from the previous workflow: leave them 
 11. **Vercel: only `preview-<slug>` projects.** Create and update only projects named
    `preview-<slug>`. Never change, redeploy or delete any other project (`samlim-portfolio` is
    Samuel's main site), and never add, move, transfer or remove the domain `samuelelim.com`
-   itself or its `www`. Do not attach `samuelelim.com` subdomains to new mockups (the one
-   exception is Carolina Gutter, below).
+   itself or its `www`. Do not attach `samuelelim.com` subdomains to any mockup.
 12. **Leave the five older mockups alone** (Spotless, Greater A Lawncare, Hale's Tree Service,
    Patriotic Pressure Washing, Pole Clean) and their rows, unless Samuel asks.
 
@@ -119,26 +118,10 @@ Older rows with `Draft ready <date>` are from the previous workflow: leave them 
   api.vercel.com`) and notify Samuel. GitHub is only needed for building: if it is missing,
   still do steps 1 (classifying only), 2 and 3, and note it in Q1.
 
-## One-time task: make the Carolina Gutter link work (row 41)
-Samuel already sent Justin the reply (2026-11-29 00:10 UTC) with the link
-https://carolina-gutter.samuelelim.com, so that one subdomain has to work. Do this once, after
-step 0 and before step 2; it is finished when Q41 contains `carolina-gutter.samuelelim.com live`.
-When that is true, skip this section. Create no draft and send no email for this task.
-- `curl -s -o /dev/null -w '%{http_code}' https://api.vercel.com/v2/user` must print `200`; if
-  not, write it in Q1, notify Samuel and skip.
-- `cd sites/carolina-gutter && npm install && npm run build`, then from the repo root
-  `node tools/deploy.mjs --site sites/carolina-gutter --domain carolina-gutter.samuelelim.com`.
-  The Vercel token is from the `samlim-5223` account, which does not own samuelelim.com, so
-  Vercel may ask for a TXT record to prove ownership of this one subdomain.
-- On `DOMAIN_OK`: set K41 to that link, add `<date>: carolina-gutter.samuelelim.com live` to Q41
-  and notify Samuel: `The link you sent Justin now works.`
-- On `DOMAIN_NEEDS_VERIFY …` or `DOMAIN_NEEDS_DNS …`: put the exact record the script printed at
-  the start of Q41 (`ADD AT NAMECHEAP: <record>`), put `https://preview-carolina-gutter.vercel.app`
-  in K41 as the working link, and notify Samuel with the record, once. On later runs, run the
-  deploy command again (at most once per run) until it prints `DOMAIN_OK`, without notifying
-  again for the same record.
-- If it says the subdomain is in use by another project or account, do not try to take it over:
-  record that in Q41, put the `vercel.app` link in K41 and notify Samuel.
+## Carolina Gutter (row 45): dropped
+Samuel decided on 2026-12-02 that https://carolina-gutter.samuelelim.com does not need to work.
+Do nothing for Carolina Gutter: no deploys, no domain checks, no TXT record, no drafts, no emails,
+no notifications. Leave row 45 alone.
 
 ## 1. Replies
 - For every row with Status `Emailed …` or `Followed up …`, search Gmail for messages **from** the address in D
@@ -410,7 +393,7 @@ Prospecting (Samuel's decisions, 28-29 Nov 2026; regions updated 29 Nov 2026):
 | --- | --- |
 | `node tools/check.mjs --site sites/<slug>` | Phone, tablet and desktop screenshots; fails on errors or overflow |
 | `node tools/record.mjs --site sites/<slug>` | Records desktop + phone walkthrough to `walkthrough.mp4` |
-| `node tools/deploy.mjs --site sites/<slug>` | Deploys `dist/` to Vercel and prints the public `preview-<slug>.vercel.app` link (`--domain` is only for Carolina Gutter) |
+| `node tools/deploy.mjs --site sites/<slug>` | Deploys `dist/` to Vercel and prints the public `preview-<slug>.vercel.app` link (never use `--domain`) |
 | `node tools/token-check.mjs` | Days left on the Vercel token |
 | `node tools/send-plan.mjs --count <1-4> --last <ISO time>` | Random, irregular send times for this run's emails |
 | `node tools/wait-until.mjs <ISO time>` | Waits up to 9 minutes toward a time; prints `DUE` or `WAITING <min>` |
