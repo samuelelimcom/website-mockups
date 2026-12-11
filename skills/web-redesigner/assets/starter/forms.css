@@ -1,0 +1,81 @@
+/* Web Redesigner starter: form styles. Requires tokens.css. */
+
+.form { background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--r-l); padding: var(--s-6); box-shadow: var(--shadow); }
+@media (min-width: 640px) { .form { padding: var(--s-7); } }
+.form__title { font-size: var(--step-2); margin-bottom: var(--s-2); }
+.form__intro { color: var(--c-ink-2); margin-bottom: var(--s-5); }
+.form__note { font-size: var(--step--1); color: var(--c-muted); margin: var(--s-4) 0 0; text-align: center; max-width: none; }
+
+.field { margin-bottom: var(--s-5); border: 0; padding: 0; min-width: 0; }
+.field__label, .field legend { display: block; font-weight: 600; margin-bottom: var(--s-2); padding: 0; }
+.field__req { color: var(--c-error); margin-left: 2px; }
+.field__hint { display: block; font-size: var(--step--1); color: var(--c-muted); font-weight: 400; margin-top: 2px; }
+
+/* 16px+ font size prevents iOS Safari zoom on focus */
+.input, .select, .textarea {
+  width: 100%; min-height: var(--tap); padding: var(--s-3) var(--s-4);
+  font: 400 1rem/1.4 var(--f-body); color: var(--c-ink);
+  background: #fff; border: 1.5px solid #8a94a3; border-radius: var(--r-s);
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  appearance: none;
+}
+.select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%233b4452' stroke-width='2'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+.textarea { min-height: 7rem; resize: vertical; }
+.input:hover, .select:hover, .textarea:hover { border-color: var(--c-ink-2); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 1px; border-color: var(--c-focus); }
+.field.is-invalid .input, .field.is-invalid .select, .field.is-invalid .textarea { border-color: var(--c-error); background: var(--c-error-tint); }
+
+.field__error { display: none; color: var(--c-error); font-size: var(--step--1); font-weight: 600; margin-top: var(--s-2); }
+.field__error::before { content: "\26A0\FE0E "; }
+.field.is-invalid .field__error { display: block; }
+
+/* Two short fields side by side on wider screens (still one column on mobile) */
+.field-row { display: grid; gap: 0 var(--s-4); grid-template-columns: 1fr; }
+@media (min-width: 640px) { .field-row { grid-template-columns: 1fr 1fr; } }
+
+/* Radio cards: faster than dropdowns on touch */
+.choice-grid { display: grid; gap: var(--s-3); grid-template-columns: 1fr; }
+@media (min-width: 480px) { .choice-grid { grid-template-columns: 1fr 1fr; } }
+.choice { position: relative; }
+.choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.choice span { display: flex; align-items: center; min-height: var(--tap); padding: var(--s-3) var(--s-4); border: 1.5px solid #8a94a3; border-radius: var(--r-s); font-weight: 600; background: #fff; transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease); }
+.choice input:hover + span { border-color: var(--c-ink-2); }
+.choice input:checked + span { border-color: var(--c-brand); background: var(--c-brand-tint); box-shadow: inset 0 0 0 1px var(--c-brand); }
+.choice input:focus-visible + span { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.field.is-invalid .choice span { border-color: var(--c-error); }
+
+/* Checkbox */
+.check { display: flex; gap: var(--s-3); align-items: flex-start; font-size: var(--step--1); color: var(--c-ink-2); }
+.check input { width: 1.5rem; height: 1.5rem; margin: 0.1rem 0 0; flex: none; accent-color: var(--c-brand); }
+
+/* Multi-step */
+.progress { margin-bottom: var(--s-5); }
+.progress__label { font-weight: 600; font-size: var(--step--1); color: var(--c-ink-2); margin-bottom: var(--s-2); }
+.progress__bar { height: 8px; border-radius: 99px; background: var(--c-line); overflow: hidden; }
+.progress__bar > span { display: block; height: 100%; width: 0; background: var(--c-brand); border-radius: 99px; transition: width 0.3s var(--ease); }
+.step[hidden] { display: none; }
+.step__title { font-size: var(--step-1); margin-bottom: var(--s-4); }
+.step__title:focus { outline: none; }
+.form__nav { display: flex; gap: var(--s-3); margin-top: var(--s-5); }
+.form__nav .btn { flex: 1; }
+.form__nav [hidden] { display: none; }
+
+/* Honeypot: off-screen, not display:none (some bots skip display:none fields) */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Result and success */
+.form__status { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-radius: var(--r-s); font-weight: 600; }
+.form__status[hidden] { display: none; }
+.form__status--error { background: var(--c-error-tint); color: var(--c-error); }
+.success { text-align: center; padding: var(--s-6) var(--s-2); }
+.success[hidden] { display: none; }
+.success:focus { outline: none; }
+.success__icon { width: 4rem; height: 4rem; border-radius: 50%; background: var(--c-success-tint); color: var(--c-success); display: grid; place-items: center; margin: 0 auto var(--s-4); font-size: 2rem; }
+
+/* ZIP checker */
+.zip { display: grid; gap: var(--s-3); grid-template-columns: 1fr; }
+@media (min-width: 560px) { .zip { grid-template-columns: 1fr auto; align-items: start; } .zip .btn { min-width: 12rem; } }
+.zip__result { margin-top: var(--s-4); padding: var(--s-4); border-radius: var(--r-s); font-weight: 600; }
+.zip__result[hidden] { display: none; }
+.zip__result--yes { background: var(--c-success-tint); color: var(--c-success); }
+.zip__result--no { background: #fff4e5; color: #8a4b00; }

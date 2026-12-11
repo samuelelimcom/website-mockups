@@ -203,6 +203,14 @@ Spend real effort here; the design must come out of it. Write `sites/<slug>/BRIE
 - The 3D concept: what real object or surface from this trade the visitor will see and touch.
 
 #### B2. Build
+- **Use the web-redesigner skill** in `skills/web-redesigner/` (Samuel, 11 Dec 2026). Read its
+  `SKILL.md`, then follow `references/design-principles.md`, `page-blueprints.md` (homepage),
+  `forms.md`, `dev-standards.md`, `seo-playbook.md`, `security.md` and
+  `qa-and-launch-checklist.md` while you build. Runs are unattended, so: skip its Phase 0 intake
+  and its phase checkpoints (state assumptions in `BRIEF.md` and keep going); B1's three
+  competitor sites stand in for its inspiration sites; there is no current site to audit or
+  migrate. The rules in this file still win where they differ: concept-preview notice and
+  `noindex` stay, forms send nothing, no ratings or reviews, no external requests.
 - `cp -r kit sites/<slug>` then `cd sites/<slug> && npm install`.
 - Keep the infrastructure: `src/lib/stage.js`, `src/lib/textures.js`, `src/components/Stage.astro`,
   `QuoteForm.astro` behaviour, `Base.astro` head tags, `public/robots.txt`, `public/vercel.json`.
@@ -213,14 +221,15 @@ Spend real effort here; the design must come out of it. Write `sites/<slug>/BRIE
 - **3D:** write a new scene in `src/scenes/<trade>.js` using `createStage`. It must show
   something physical from the trade with believable materials (PBR, bump or normal detail,
   shadows), react to scroll on the home page and to pointer or touch, and appear on the home
-  page and every service page. Build models from primitives and procedural textures. If you
+  page. Build models from primitives and procedural textures. If you
   need a hero asset that primitives cannot carry, you may `pip install bpy` and render or
   export from Blender, but keep the shipped asset under 400 KB.
 - **Story:** the home page is a scroll story with 3 to 4 chapters tied to the 3D scene, then
   why choose them (true facts only, no ratings or reviews), services, how it works and the form.
-- **Forms:** an interactive multi-step form on the home page, each service page (preselected)
-  and a dedicated quote or booking page.
-- **Pages:** home, one page per main service (2 to 4), quote or booking page.
+- **Forms:** an interactive multi-step form on the home page.
+- **Pages:** the home page only (Samuel, 11 Dec 2026). No service or quote pages.
+  Delete `src/pages/quote.astro` and `src/pages/services/` from the copy and point any
+  link to them at the home page form (`#quote`).
 
 #### B3. Performance and responsive budget (phones and tablets first)
 - No external requests at all: fonts, scripts and images are bundled. No stock photo hotlinks.
@@ -233,7 +242,7 @@ Spend real effort here; the design must come out of it. Write `sites/<slug>/BRIE
 
 #### B4. Record the walkthrough
 - Edit `sites/<slug>/tour.mjs` so the video opens on the 3D moment, scrolls the story, uses
-  the form, and visits a service page; the phone pass follows the desktop pass.
+  and uses the form; the phone pass follows the desktop pass.
 - `node tools/record.mjs --site sites/<slug>` writes `walkthrough.mp4`, encoded to stay under
   about 2.9 MB (Claude's Google connectors cannot upload larger files). Keep the tour between
   60 and 150 seconds; if the recorder says it is still over 3 MB, shorten the tour. Pull a few
