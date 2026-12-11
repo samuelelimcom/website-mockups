@@ -71,17 +71,25 @@ follow-up to every cold email that has had no reply after 7 days.
 - After each send fill the row as AGENT.md step 2 says: cold email N, O, P (`<thread link>
   (thread <threadId>)`), U and J `Emailed <date>`; follow-up W and J `Followed up <date>`.
 
-Emails (Samuel's decisions, 27-29 Nov 2026):
-- Cold email: subject names the problem and the fix, e.g. `<Business> has no website, so I
-  made you one` (vary it slightly). `Hi there,` then 1 to 2 sentences, nothing else: no
-  sign-off, no name, no opt-out, no address, no links, no attachments, no ratings or reviews.
-  Pattern: `<Business> has no website, so I built you a mockup site to win more <trade>
-  customers in <town> and stand out from competitors. Want to see it?` Trade and town must be
-  true.
-- Follow-up: same thread (`replyThreadId` from P), same subject, `Hi there,` then 1 to 2
-  sentences, e.g. `By the way, the website I made for <Business> is interactive, so visitors
-  stay on it longer and are more likely to get in touch than on a basic website. Want me to
-  walk you through it?`
+Emails (Samuel's wording, 11 Dec 2026; replaces the 27-29 Nov patterns):
+- Cold email: send exactly this, with only `<Business>` filled in (the greeting may use the
+  owner's first name only if a public source names them). No opt-out, no address, no links, no
+  attachments, no ratings or reviews, and never say a site or mockup is already built.
+  Subject: `Your customers prefer your competitors`
+  Body:
+  `Hi there,` / `Since you have no website, some of your customers will pick a competitor that
+  has one.` / `I build websites for local businesses. Would it help if I sent you a free sample
+  homepage for <Business>?` / `Kind regards,` / `Samuel`
+  (each ` / ` is a line break, with an empty line between paragraphs and before `Kind regards,`).
+- Follow-up: same thread (`replyThreadId` from P), same subject, exactly this:
+  `Hi there,` / `Just checking in on this. If a website isn't a priority right now, no problem
+  at all. If you'd like the free sample homepage for <Business>, just reply "yes" and I'll send
+  it over.` / `And if you need help with operations more than marketing, let me know. I can help
+  you increase your output and reduce your workload.` / `Kind regards,` / `Samuel`
+  It also goes to rows that got the old "I built you a mockup" email.
+- A reply that asks about operations help rather than a website: J `Operations lead <date>`,
+  build nothing, draft nothing, notify Samuel (AGENT.md step 1).
+- Mockups are the home page only, built with `skills/web-redesigner` (AGENT.md B2).
 - Both are sent as plain `body` with `includeSignature: false`. If the send tool is missing or
   fails, do not create a draft instead: record it in Q1, notify Samuel and stop sending.
 

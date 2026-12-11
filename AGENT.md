@@ -150,6 +150,12 @@ When that is true, skip this section. Create no draft and send no email for this
   - **Bounce / address not found** (mailer-daemon in the thread): J `Bounced`.
   - **Auto-reply / out of office:** ignore; the row keeps its status (an auto-reply does not
     block the follow-up).
+  - **Operations help** (they want help with operations or workload rather than a website,
+    answering the follow-up's second offer): J `Operations lead <date>`, V `<date>: <summary>`,
+    build nothing, draft nothing, and notify Samuel:
+    `<Business> asked about operations help: "<short quote>". Over to you.`
+    If they also want the sample homepage, treat it as interest (next bullet) and say both in
+    the notification.
   - **Anything else** (yes, "sure", "how much?", a question, "send it over"): this counts as
     interest. J `Interested <date>`, V `<date>: <summary>`, then send Samuel a notification:
     `<Business> replied: "<short quote>". Building the mockup now.`
@@ -310,10 +316,19 @@ Only the reply drafts in B6 carry the signature.
   sending; an out-of-office auto-reply does not count). Oldest first, at most 2 per run.
 - Send with `send_message`: `replyThreadId` = the outreach thread id (from P), `to` = the
   address in D, the same subject as the cold email, plain `body`, `includeSignature: false`.
-- Body: `Hi there,` then 1 to 2 sentences, nothing else: no sign-off, no name, no opt-out line,
-  no address. Pattern:
-  `By the way, the website I made for <Business> is interactive, so visitors stay on it longer
-  and are more likely to get in touch than on a basic website. Want me to walk you through it?`
+- Body (Samuel's wording, 11 Dec 2026), exactly this with only `<Business>` filled in, no opt-out
+  line and no address:
+  ```
+  Hi there,
+
+  Just checking in on this. If a website isn't a priority right now, no problem at all. If you'd like the free sample homepage for <Business>, just reply "yes" and I'll send it over.
+
+  And if you need help with operations more than marketing, let me know. I can help you increase your output and reduce your workload.
+
+  Kind regards,
+  Samuel
+  ```
+  Rows emailed with the old "I built you a mockup" email get this same follow-up.
 - Then fill W (UTC date and time), set J `Followed up <date>`, and log it.
 
 ### New cold emails
@@ -324,15 +339,23 @@ Only the reply drafts in B6 carry the signature.
   Spam Act inferred-consent note, CA rows the CASL implied-consent note.
 - Right before sending, re-check in Gmail that nothing has ever been sent to that address
   (`to:<address> in:sent`). If something has, set `Skipped: already emailed` and take the next row.
-- Write the email. **Attention-grabbing, plain text, no links, no attachments, no signature:**
-  - Subject: names the problem and the fix, sentence case, no "Re:". Default:
-    `<Business> has no website, so I made you one`. Vary it slightly so not every email is
-    identical (e.g. `You don't have a website, that's why I made you one`).
-  - Greeting `Hi there,` (or the owner's first name only if a public source names them).
-  - Body: **1 to 2 short sentences in total**, nothing else, and no ratings or reviews. Pattern:
-    `<Business> has no website, so I built you a mockup site to win more <trade> customers in
-    <town> and stand out from competitors. Want to see it?` Trade and town must be true.
-  - No sign-off, no name, no opt-out line and no address (Samuel's decision, 29 Nov 2026).
+- Write the email (Samuel's wording, 11 Dec 2026). **Plain text, no links, no attachments, no
+  Gmail signature.** Send exactly this, with only `<Business>` filled in (the business name as
+  in column A) and the greeting changed to the owner's first name only if a public source names
+  them. No opt-out line and no address. Never say a site or mockup has already been built.
+  ```
+  Subject: Your customers prefer your competitors
+
+  Hi there,
+
+  Since you have no website, some of your customers will pick a competitor that has one.
+
+  I build websites for local businesses. Would it help if I sent you a free sample homepage for <Business>?
+
+  Kind regards,
+  Samuel
+  ```
+  The typed `Kind regards, Samuel` replaces the earlier no-sign-off rule (29 Nov 2026).
 - Send it with `send_message` as plain `body`, `includeSignature: false`. Then fill N, O,
   P (`<thread link> (thread <threadId>)`, the follow-up needs the thread id),
   U (UTC date and time) and J `Emailed <date>`.
