@@ -76,7 +76,17 @@ Emails (Samuel's wording, 11 Dec 2026; replaces the 27-29 Nov patterns):
 - Cold email: send exactly this, with only `<Business>` filled in (the greeting may use the
   owner's first name only if a public source names them). No opt-out, no address, no links, no
   attachments, no ratings or reviews, and never say a site or mockup is already built.
-  Subject: `Your customers prefer your competitors`
+  Subject: rotate through these 7, in order (Samuel, 11 Dec 2026). Take the subject in N of
+  the most recent cold email (latest U) and use the next one in the list (after 7, back to 1;
+  if N matches none of them, use 1). Fill `<Business>` with the name in column A. Never send the
+  same subject twice in a row.
+  1. `Your customers prefer your competitors`
+  2. `Your competitors have websites. Do you?`
+  3. `Losing customers to competitors with websites?`
+  4. `A free sample homepage for <Business>`
+  5. `Where do new customers find <Business>?`
+  6. `Quick question for <Business>`
+  7. `Is <Business> missing out on new customers?`
   Body:
   `Hi there,` / `Since you have no website, some of your customers will pick a competitor that
   has one.` / `I build websites for local businesses. Would it help if I sent you a free sample

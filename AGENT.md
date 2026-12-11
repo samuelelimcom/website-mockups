@@ -343,8 +343,20 @@ Only the reply drafts in B6 carry the signature.
   Gmail signature.** Send exactly this, with only `<Business>` filled in (the business name as
   in column A) and the greeting changed to the owner's first name only if a public source names
   them. No opt-out line and no address. Never say a site or mockup has already been built.
+- **Subject:** rotate through these 7, in order (Samuel, 11 Dec 2026). Take the subject in N of
+  the most recent cold email (latest U) and use the next one in the list (after 7, back to 1;
+  if N matches none of them, use 1). Fill `<Business>` with the name in column A. Never send the
+  same subject twice in a row.
+  1. `Your customers prefer your competitors`
+  2. `Your competitors have websites. Do you?`
+  3. `Losing customers to competitors with websites?`
+  4. `A free sample homepage for <Business>`
+  5. `Where do new customers find <Business>?`
+  6. `Quick question for <Business>`
+  7. `Is <Business> missing out on new customers?`
+  Body:
   ```
-  Subject: Your customers prefer your competitors
+  Subject: <the subject chosen above>
 
   Hi there,
 
@@ -356,7 +368,8 @@ Only the reply drafts in B6 carry the signature.
   Samuel
   ```
   The typed `Kind regards, Samuel` replaces the earlier no-sign-off rule (29 Nov 2026).
-- Send it with `send_message` as plain `body`, `includeSignature: false`. Then fill N, O,
+- Send it with `send_message` as plain `body`, `includeSignature: false`. Then fill N (the
+  exact subject sent; the next email's rotation and the follow-up read it), O,
   P (`<thread link> (thread <threadId>)`, the follow-up needs the thread id),
   U (UTC date and time) and J `Emailed <date>`.
 - If the send tool is not available or fails, do not create a draft instead: record it in Q1,
