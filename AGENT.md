@@ -308,7 +308,8 @@ Only the reply drafts in B6 carry the signature.
 - **Claim each row before sending:** set J to `Sending <UTC date and time>`, then re-read the
   row; if another run changed it in the meantime, leave it. A `Sending` claim older than 1 hour
   means a run died mid-way: check `in:sent` for that address; if the email went, fill the row as
-  sent, otherwise put J back to what it was (`Queued` or `Emailed …`).
+  sent, otherwise put J back to what it was (`Queued` or `Emailed …`) and, for a cold-email
+  row put back to `Queued`, clear N and O.
 
 ### Follow-ups
 - Due for a row whose J is `Emailed …`, W is empty, U is 7 or more days ago, and Gmail shows no
@@ -338,23 +339,27 @@ Only the reply drafts in B6 carry the signature.
   Notes (corporate subscriber, PECR; never sole traders or ordinary partnerships), AU rows the
   Spam Act inferred-consent note, CA rows the CASL implied-consent note.
 - Right before sending, re-check in Gmail that nothing has ever been sent to that address
-  (`to:<address> in:sent`). If something has, set `Skipped: already emailed` and take the next row.
+  (`to:<address> in:sent`). If something has, set `Skipped: already emailed`, clear N and O,
+  and take the next row.
 - Write the email (Samuel's wording, 11 Dec 2026). **Plain text, no links, no attachments, no
-  Gmail signature.** Send exactly this, with only `<Business>` and the rotated subject filled in (the business name as
-  in column A) and the greeting changed to the owner's first name only if a public source names
-  them. No opt-out line and no address. Never say a site or mockup has already been built.
-- **Subject:** rotate through these 7, in order (Samuel, 11 Dec 2026). Take the subject in N of
-  the most recent cold email (latest U, or a newer row claimed `Sending` with N filled) and use the next one in the list (after 7, back to 1;
-  if N matches none of them, use 1). Write the chosen subject into N when you claim the row (`Sending ...`), so an
-  overlapping run picks the next one. Never send the same subject twice in a row.
-  1. `Your customers prefer your competitors`
-  2. `Your customers are choosing your competitors`
-  3. `Customers are picking your competitors over you`
-  4. `Your competitors are getting your customers`
-  5. `Your customers are going to your competitors`
-  6. `Your competitors are winning your customers`
-  7. `Why customers choose your competitors`
-  Body:
+  Gmail signature.** Send exactly this, with only `<Business>` and the rotated subject filled
+  in (`<Business>` is the business name as in column A) and the greeting changed to the
+  owner's first name only if a public source names them. No opt-out line and no address.
+  Never say a site or mockup has already been built.
+  - Subject: rotate through these 7, in order (Samuel, 11 Dec 2026). Find the newest
+    cold email by parsing times as UTC date-times (not as text): the latest U, or a newer
+    cold-email row (U and W empty) whose J is `Sending <time>` with N filled. Ignore follow-up
+    rows. Use the subject after that row's N (after 7, back to 1; if N matches none of them,
+    use 1). Write the chosen subject into N when you claim the row, so an overlapping run picks
+    the next one. Never send the same subject twice in a row.
+    1. `Your customers prefer your competitors`
+    2. `Your customers are choosing your competitors`
+    3. `Customers are picking your competitors over you`
+    4. `Your competitors are getting your customers`
+    5. `Your customers are going to your competitors`
+    6. `Your competitors are winning your customers`
+    7. `Why customers choose your competitors`
+  - Body:
   ```
   Subject: <the subject chosen above>
 

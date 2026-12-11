@@ -69,17 +69,22 @@ follow-up to every cold email that has had no reply after 7 days.
   House number in Notes, AU rows the Spam Act inferred-consent note, CA rows the CASL
   implied-consent note. Right before sending, check `to:<address> in:sent`; if anything was
   ever sent there, set `Skipped: already emailed` and take the next row.
-- After each send fill the row as AGENT.md step 2 says: cold email N (the exact subject sent), O, P (`<thread link>
-  (thread <threadId>)`), U and J `Emailed <date>`; follow-up W and J `Followed up <date>`.
+- After each send fill the row as AGENT.md step 2 says: cold email N (the exact subject
+  sent), O, P (`<thread link> (thread <threadId>)`), U and J `Emailed <date>`; follow-up W and
+  J `Followed up <date>`. If a cold-email claim is undone (stale `Sending` put back to
+  `Queued`, or `Skipped: already emailed`), clear N and O.
 
 Emails (Samuel's wording, 11 Dec 2026; replaces the 27-29 Nov patterns):
-- Cold email: send exactly this, with only `<Business>` and the rotated subject filled in (the greeting may use the
-  owner's first name only if a public source names them). No opt-out, no address, no links, no
-  attachments, no ratings or reviews, and never say a site or mockup is already built.
-  Subject: rotate through these 7, in order (Samuel, 11 Dec 2026). Take the subject in N of
-  the most recent cold email (latest U, or a newer row claimed `Sending` with N filled) and use the next one in the list (after 7, back to 1;
-  if N matches none of them, use 1). Write the chosen subject into N when you claim the row (`Sending ...`), so an
-  overlapping run picks the next one. Never send the same subject twice in a row.
+- Cold email: send exactly this, with only `<Business>` and the rotated subject filled in (the
+  greeting may use the owner's first name only if a public source names them). No opt-out, no
+  address, no links, no attachments, no ratings or reviews, and never say a site or mockup is
+  already built.
+  Subject: rotate through these 7, in order (Samuel, 11 Dec 2026). Find the newest
+  cold email by parsing times as UTC date-times (not as text): the latest U, or a newer
+  cold-email row (U and W empty) whose J is `Sending <time>` with N filled. Ignore follow-up
+  rows. Use the subject after that row's N (after 7, back to 1; if N matches none of them,
+  use 1). Write the chosen subject into N when you claim the row, so an overlapping run picks
+  the next one. Never send the same subject twice in a row.
   1. `Your customers prefer your competitors`
   2. `Your customers are choosing your competitors`
   3. `Customers are picking your competitors over you`
