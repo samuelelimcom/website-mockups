@@ -340,7 +340,7 @@ Only the reply drafts in B6 carry the signature.
 - Right before sending, re-check in Gmail that nothing has ever been sent to that address
   (`to:<address> in:sent`). If something has, set `Skipped: already emailed` and take the next row.
 - Write the email (Samuel's wording, 11 Dec 2026). **Plain text, no links, no attachments, no
-  Gmail signature.** Send exactly this, with only `<Business>` filled in (the business name as
+  Gmail signature.** Send exactly this, with only `<Business>` and the rotated subject filled in (the business name as
   in column A) and the greeting changed to the owner's first name only if a public source names
   them. No opt-out line and no address. Never say a site or mockup has already been built.
 - **Subject:** rotate through these 7, in order (Samuel, 11 Dec 2026). Take the subject in N of

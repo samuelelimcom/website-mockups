@@ -73,7 +73,7 @@ follow-up to every cold email that has had no reply after 7 days.
   (thread <threadId>)`), U and J `Emailed <date>`; follow-up W and J `Followed up <date>`.
 
 Emails (Samuel's wording, 11 Dec 2026; replaces the 27-29 Nov patterns):
-- Cold email: send exactly this, with only `<Business>` filled in (the greeting may use the
+- Cold email: send exactly this, with only `<Business>` and the rotated subject filled in (the greeting may use the
   owner's first name only if a public source names them). No opt-out, no address, no links, no
   attachments, no ratings or reviews, and never say a site or mockup is already built.
   Subject: rotate through these 7, in order (Samuel, 11 Dec 2026). Take the subject in N of
