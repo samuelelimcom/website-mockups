@@ -344,9 +344,9 @@ Only the reply drafts in B6 carry the signature.
   in column A) and the greeting changed to the owner's first name only if a public source names
   them. No opt-out line and no address. Never say a site or mockup has already been built.
 - **Subject:** rotate through these 7, in order (Samuel, 11 Dec 2026). Take the subject in N of
-  the most recent cold email (latest U) and use the next one in the list (after 7, back to 1;
-  if N matches none of them, use 1). Never send the same subject
-  twice in a row.
+  the most recent cold email (latest U, or a newer row claimed `Sending` with N filled) and use the next one in the list (after 7, back to 1;
+  if N matches none of them, use 1). Write the chosen subject into N when you claim the row (`Sending ...`), so an
+  overlapping run picks the next one. Never send the same subject twice in a row.
   1. `Your customers prefer your competitors`
   2. `Your customers are choosing your competitors`
   3. `Customers are picking your competitors over you`
