@@ -78,15 +78,15 @@ Emails (Samuel's wording, 11 Dec 2026; replaces the 27-29 Nov patterns):
   attachments, no ratings or reviews, and never say a site or mockup is already built.
   Subject: rotate through these 7, in order (Samuel, 11 Dec 2026). Take the subject in N of
   the most recent cold email (latest U) and use the next one in the list (after 7, back to 1;
-  if N matches none of them, use 1). Fill `<Business>` with the name in column A. Never send the
-  same subject twice in a row.
+  if N matches none of them, use 1). Never send the same subject
+  twice in a row.
   1. `Your customers prefer your competitors`
-  2. `Your competitors have websites. Do you?`
-  3. `Losing customers to competitors with websites?`
-  4. `A free sample homepage for <Business>`
-  5. `Where do new customers find <Business>?`
-  6. `Quick question for <Business>`
-  7. `Is <Business> missing out on new customers?`
+  2. `Your customers are choosing your competitors`
+  3. `Customers are picking your competitors over you`
+  4. `Your competitors are getting your customers`
+  5. `Your customers are going to your competitors`
+  6. `Your competitors are winning your customers`
+  7. `Why customers choose your competitors`
   Body:
   `Hi there,` / `Since you have no website, some of your customers will pick a competitor that
   has one.` / `I build websites for local businesses. Would it help if I sent you a free sample
