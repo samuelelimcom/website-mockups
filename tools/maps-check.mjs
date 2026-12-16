@@ -24,7 +24,7 @@ const toks = s => (s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, 
   .replace(/[^a-z0-9]+/g, ' ').split(' ').filter(t => t && !STOP.has(t));
 const digits = s => (s || '').replace(/\D/g, '');
 const host = u => { try { return new URL(/^https?:/.test(u) ? u : 'http://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
-const SOCIAL = /(^|\.)(facebook|fb|instagram|linktr|yelp|twitter|x|linkedin|youtube|tiktok|yell|checkatrade|thumbtack|angi|homeadvisor|nextdoor|booksy|vagaro|google|g|business|goo|wa|whatsapp|messenger|bark|houzz|trustatrader|mybuilder|yellowpages|truelocal|hipages|tripadvisor)\.(com|ee|page|site|gl|me|co\.uk|com\.au|ca)$/;
+const SOCIAL = /(^|\.)(facebook|fb|instagram|linktr|yelp|twitter|x|linkedin|youtube|tiktok|yell|checkatrade|thumbtack|angi|homeadvisor|nextdoor|booksy|vagaro|google|g|business|goo|wa|whatsapp|messenger|bark|houzz|trustatrader|mybuilder|yellowpages|truelocal|hipages|tripadvisor|bbb|homestars|yellowpages|ohmy|kijiji|gumtree|craigslist|mapquest|manta|porch|alignable|foursquare)\.(com|org|ee|page|site|gl|me|co\.uk|com\.au|ca)$/;
 function nameMatch(a, b) {
   const A = new Set(toks(a)), B = new Set(toks(b));
   if (!A.size || !B.size) return false;
