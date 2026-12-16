@@ -272,7 +272,7 @@ def main():
         if len(rest) == 1: more = "It isn't the only problem. The same check also found " + wording(rest[0], f)[2] + "."
         elif rest: more = f"It isn't the only problem. The same check found {len(rest)} more, including " + wording(rest[0], f)[2] + "."
         out.update(problem=p, why=w, short=s, more=more, fix=fx,
-                   shorts={c: wording(c, f)[2] for c in found}, fixes={c: wording(c, f)[3] for c in found[:4]})
+                   shorts={c: wording(c, f)[2] for c in found}, fixes={c: wording(c, f)[3] for c in found})
     gcode, gline = maps_finding(m)
     out.update(maps_problem=gcode or "NONE", maps_line=gline, maps=m, verify=verify)
     print(json.dumps(out))
