@@ -8,6 +8,10 @@
 //   has_website: yes | possible | no | unknown     website: the listing's Website button target
 //   website_is: own | social | none                same_site: true/false/null (vs --website)
 //   closed, unclaimed, duplicates (listings with the same name and phone)
+//   Profile details (of the chosen listing; added 18 Dec 2026): panel_loaded, temporarily_closed,
+//   hours (yes/no/unknown), holiday (name of a holiday Google marks "Hours might differ", "" if it names
+//   none, null if no such warning), photos (some/none/unknown), owner_photos (true/false/null),
+//   owner_posts (true/false/null: a "From the owner" post is shown)
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 let chromium;
@@ -53,17 +57,34 @@ async function read(page) {
     const phone = document.querySelector('[data-item-id^="phone:"]');
     const addr = document.querySelector('[data-item-id="address"]');
     const body = clean(document.body.innerText);
+    const main = document.querySelector('div[role="main"]') || document.body;
+    const labels = [...main.querySelectorAll('[aria-label]')].map(e => clean(e.getAttribute('aria-label')));
+    const btxt = [...main.querySelectorAll('button,a,div[role="button"]')].map(e => clean(e.innerText)).filter(Boolean);
+    const mtxt = clean(main.innerText);
+    const loaded = !!(site || phone || addr);
+    const tempClosed = /temporarily closed/i.test(mtxt.slice(0, 1500));
+    const hoursSeen = labels.some(l => /open hours/i.test(l)) || /(Open 24 hours|\bOpens? (soon|\d)|\bCloses? (soon|\d)|\bClosed ·|\bOpen ·)/.test(mtxt.slice(0, 1500));
+    const differ = labels.filter(l => /hours might differ/i.test(l));
+    const holiday = differ.length ? ((differ.map(l => (l.match(/\(([^)]+)\)/) || [])[1]).find(Boolean)) || '') : null;
+    const photos = /Photos & videos/.test(mtxt) ? 'some' : /\bAdd a photo\b/.test(mtxt) ? 'none' : 'unknown';
+    const chips = labels.includes('All') || btxt.includes('All');
+    const ownerChip = labels.includes('By owner') || btxt.includes('By owner');
+    const details = { panel_loaded: loaded, temporarily_closed: tempClosed,
+      hours: hoursSeen ? 'yes' : (loaded && !tempClosed ? 'no' : 'unknown'), holiday,
+      photos, owner_photos: photos === 'some' && chips ? ownerChip : null,
+      owner_posts: /From the owner/.test(mtxt) ? true : (loaded ? false : null) };
     const claim = [...document.querySelectorAll('a,button')].some(e => /claim this business|own this business\?/i.test(e.innerText || e.getAttribute('aria-label') || ''))
       || !!document.querySelector('[data-item-id="merchant"]');
     if (h1 && (site || phone || addr)) return { place: { name: h1, website: site ? site.getAttribute('href') : null,
       phone: phone ? phone.getAttribute('data-item-id').replace(/^phone:(tel:)?/, '') : null,
-      address: addr ? clean(addr.innerText).replace(/^[^A-Za-z0-9]+/, '') : '', unclaimed: claim, closed: /permanently closed/i.test(body.slice(0, 1500)) } };
+      address: addr ? clean(addr.innerText).replace(/^[^A-Za-z0-9]+/, '') : '', unclaimed: claim, closed: /permanently closed/i.test(body.slice(0, 1500)), ...details } };
     return { cards: [], says: body.slice(0, 120) };
   });
 }
 
 const out = { ok: false, state: 'ERROR', match: 'none', has_website: 'unknown', website: null, website_is: 'none',
-  same_site: null, listing_name: null, listing_phone: null, listing_address: null, closed: false, unclaimed: false, duplicates: 0, listings_seen: 0 };
+  same_site: null, listing_name: null, listing_phone: null, listing_address: null, closed: false, unclaimed: false, duplicates: 0, listings_seen: 0,
+  panel_loaded: false, temporarily_closed: false, hours: 'unknown', holiday: null, photos: 'unknown', owner_photos: null, owner_posts: null };
 if (!/^https:\/\/(www\.)?google\.[a-z.]+\/maps\//.test(link) || !want.name) {
   out.error = 'usage: maps-check.mjs "<Google Maps link>" --name "<Business>" [--phone ..] [--town ..] [--website ..]';
   console.log(JSON.stringify(out)); process.exit(0);
@@ -80,6 +101,11 @@ try {
     await page.waitForSelector('div[role="feed"], h1.DUwDvf, [data-item-id="authority"], [data-item-id^="phone:"]', { timeout: 15000 }).catch(() => {});
     await sleep(1500);
     if (/\/sorry\//.test(page.url())) { await page.close(); return 'BLOCKED'; }
+    // scroll the place panel once so sections further down (photos, owner posts) are loaded
+    if (await page.$('h1.DUwDvf, [data-item-id="authority"], [data-item-id^="phone:"]') && !(await page.$('div[role="feed"]'))) {
+      await page.evaluate(() => { for (const d of document.querySelectorAll('div[role="main"] div')) if (d.scrollHeight > d.clientHeight + 50 && /(auto|scroll)/.test(getComputedStyle(d).overflowY)) d.scrollTop = d.scrollHeight; }).catch(() => {});
+      await sleep(1200);
+    }
     const d = await read(page); await page.close(); return d;
   };
   const first = await open(link);
@@ -93,7 +119,8 @@ try {
       for (const c of fit) {
         const d = await open(c.href).catch(() => null);
         if (d && d !== 'BLOCKED' && d.place) places.push({ ...d.place, website: d.place.website || c.website, phone: d.place.phone || c.phone, closed: d.place.closed || /permanently closed/i.test(c.text) });
-        else places.push({ name: c.name, website: c.website, phone: c.phone, address: '', unclaimed: false, closed: /permanently closed/i.test(c.text) });
+        else places.push({ name: c.name, website: c.website, phone: c.phone, address: '', unclaimed: false, closed: /permanently closed/i.test(c.text),
+          panel_loaded: false, temporarily_closed: /temporarily closed/i.test(c.text), hours: 'unknown', holiday: null, photos: 'unknown', owner_photos: null, owner_posts: null });
       }
       out.listings_seen = first.cards.length;
     }
@@ -119,6 +146,7 @@ try {
       if (withSite && out.has_website === 'no') { out.has_website = 'possible'; out.website = withSite.website.split('?')[0]; out.website_is = 'own'; }
       if (want.website && out.website) out.same_site = host(want.website) === host(out.website);
       out.closed = !!pick.closed; out.unclaimed = !!pick.unclaimed;
+      for (const k of ['panel_loaded', 'temporarily_closed', 'hours', 'holiday', 'photos', 'owner_photos', 'owner_posts']) if (k in pick) out[k] = pick[k];
       out.duplicates = strong.filter(p => p.ph).length > 1 ? strong.filter(p => p.ph).length : 0;
     }
   }

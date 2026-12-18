@@ -1,28 +1,59 @@
 #!/usr/bin/env python3
-"""Website + Google Maps audit of one local business, for Samuel's SEO outreach.
+"""Homepage + Google Business Profile audit of one local business, for Samuel's local SEO outreach.
 
-Usage: python3 -I tools/seo-audit.py <website URL> [--maps "<Google Maps link>" --name "<Business>"
-                                                    --phone "<phone>" --town "<Town>"]
-Prints ONE line of JSON. Every problem it reports was measured by Google's own test
-(PageSpeed Insights / Lighthouse, mobile) or read off the business's Google Maps listing.
+Two steps per business (Samuel's decision, 18 Dec 2026: no load-speed problems in new emails;
+find problems in the homepage and the Google Business Profile instead):
+
+ 1. python3 -I tools/seo-audit.py <website URL> --maps "<Google Maps link>" --name "<Business>"
+                                  --phone "<phone>" --town "<Town>"
+    Runs Google's own test (PageSpeed Insights / Lighthouse, mobile) on the homepage, the
+    unsecured http address and the sitemap address, and opens the Google Maps listing with
+    tools/maps-check.mjs. Prints ONE line of JSON with "final": false, "first_screen" (a picture
+    of the first screen of the homepage on a phone, taken by Google's test) and "state".
+ 2. Look at first_screen, then:
+    python3 -I tools/seo-audit.py --from <state> --first-screen nocall|ok|unclear [--named <CODE>]
+    Prints ONE line of JSON with "final": true: the problems found and the email wording.
+
+Every problem it reports was measured by Google's test, read off the business's Google Maps
+listing, or (NO_CALL_ON_FIRST_SCREEN) seen on Google's own screenshot of the homepage.
 The email wording for each problem is in the output: use it exactly, never add to it.
-Never prints the page or the full report.
+Load speed is still measured, but only to answer --named for emails that already named a speed
+problem; it is never reported as a new problem. Never prints the page or the full report.
 """
-import json, os, subprocess, sys, tempfile, threading, urllib.parse
+import base64, io, json, os, re, subprocess, sys, tempfile, threading, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PSI = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?"
-ORDER = [  # most serious first
-    "BLOCKED_FROM_GOOGLE", "PAGE_ERROR", "NOT_SECURE", "NOT_MOBILE_FRIENDLY", "NO_TITLE",
-    "VERY_SLOW_MOBILE", "REAL_VISITORS_SLOW", "INSECURE_CONTENT", "NO_HTTPS_REDIRECT",
-    "NO_META_DESCRIPTION", "LINKS_GOOGLE_CANT_FOLLOW", "BROKEN_CANONICAL", "ROBOTS_TXT_ERRORS",
-    "SLOW_SERVER", "PAGE_FREEZES", "PAGE_JUMPS", "HEAVY_PAGE", "SLOW_MOBILE",
+ORDER = [  # most serious first: homepage and Google Business Profile (GBP_) problems together
+    "BLOCKED_FROM_GOOGLE", "PAGE_ERROR", "NOT_SECURE", "GBP_UNCLAIMED", "GBP_NO_WEBSITE_LINK",
+    "GBP_LINKS_ELSEWHERE", "NOT_MOBILE_FRIENDLY", "NO_TITLE", "NO_CALL_ON_FIRST_SCREEN", "GBP_NO_HOURS",
+    "GBP_NO_PHONE", "GBP_DUPLICATE", "INSECURE_CONTENT", "NO_HTTPS_REDIRECT", "GBP_NO_PHOTOS",
+    "BROKEN_FILES", "NO_META_DESCRIPTION", "LINKS_GOOGLE_CANT_FOLLOW", "BROKEN_CANONICAL",
+    "ROBOTS_TXT_ERRORS", "GBP_HOLIDAY_HOURS", "GBP_NO_RECENT_POSTS", "IMAGES_NO_DESCRIPTION", "NO_SITEMAP",
     # from here on: real, but too small to lead an email with. They only count as "more problems".
-    "NO_SITEMAP", "IMAGES_NO_DESCRIPTION", "BROWSER_ERRORS", "TAP_TARGETS_TOO_SMALL",
-    "TEXT_HARD_TO_READ", "ZOOM_BLOCKED", "OVERSIZED_IMAGES", "VAGUE_LINK_TEXT",
+    "GBP_NO_OWNER_PHOTOS", "BROWSER_ERRORS", "LINKS_NO_NAME", "TAP_TARGETS_TOO_SMALL",
+    "TEXT_HARD_TO_READ", "ZOOM_BLOCKED", "VAGUE_LINK_TEXT",
 ]
-HEADLINE = ORDER[:ORDER.index("NO_SITEMAP")]
-
+HEADLINE = ORDER[:ORDER.index("GBP_NO_OWNER_PHOTOS")]
+# Measured but never reported as a new problem (Samuel, 18 Dec 2026). Only used to answer --named
+# for cold emails sent before that date that named one of them.
+SPEED = ["VERY_SLOW_MOBILE", "REAL_VISITORS_SLOW", "SLOW_SERVER", "PAGE_FREEZES", "PAGE_JUMPS",
+         "HEAVY_PAGE", "SLOW_MOBILE", "OVERSIZED_IMAGES"]
+SAME = {"VERY_SLOW_MOBILE": ["VERY_SLOW_MOBILE", "SLOW_MOBILE"], "SLOW_MOBILE": ["VERY_SLOW_MOBILE", "SLOW_MOBILE"]}
+SERIOUS_GBP = {"GBP_UNCLAIMED", "GBP_NO_WEBSITE_LINK", "GBP_LINKS_ELSEWHERE", "GBP_NO_HOURS", "GBP_NO_PHONE",
+               "GBP_DUPLICATE", "GBP_NO_PHOTOS", "GBP_HOLIDAY_HOURS"}
+LINE = {  # the one sentence about the Google Business Profile added to an email led by a homepage problem
+    "GBP_UNCLAIMED": "There is a red flag on Google Maps too: your listing is unclaimed (Google shows a \"Claim this business\" link on it), so you don't control your own details there.",
+    "GBP_NO_WEBSITE_LINK": "There is a red flag on Google Maps too: your listing has no link to your website, so people who find you there have no button to reach it.",
+    "GBP_LINKS_ELSEWHERE": "There is a red flag on Google Maps too: the Website button on your listing doesn't go to your own website.",
+    "GBP_NO_HOURS": "There is a red flag on your Google Business Profile too: it shows no opening hours, so people can't tell when you're open.",
+    "GBP_NO_PHONE": "There is a red flag on your Google Business Profile too: it shows no phone number, so people who find you there can't tap to call.",
+    "GBP_DUPLICATE": "There is a red flag on Google Maps too: there are {dups} separate listings for your business with the same phone number.",
+    "GBP_NO_PHOTOS": "There is a red flag on your Google Business Profile too: it has no photos at all.",
+    "GBP_HOLIDAY_HOURS": "There is a red flag on your Google Business Profile too: it shows the warning \"Hours might differ\" for {holiday}, because your hours for that day haven't been confirmed.",
+    "GBP_NO_RECENT_POSTS": "Your Google Business Profile also needs attention: it shows no recent posts (updates) from you.",
+    "GBP_NO_OWNER_PHOTOS": "Your Google Business Profile also needs attention: none of its photos were added by you.",
+}
 def psi(url, cats, box, key):
     q = urllib.parse.urlencode([("url", url), ("strategy", "mobile")] + [("category", c) for c in cats]
                                + ([("key", os.environ["PSI_API_KEY"])] if os.environ.get("PSI_API_KEY") else []))
@@ -47,7 +78,7 @@ def maps(link, name, phone, town, site, box):
 def n_of(n, one, many): return f"{n} {one if n == 1 else many}"
 
 def wording(code, f):
-    """(problem, why, short, fix steps). Plain English, urgent, and only what was measured."""
+    """(problem, why, short, fix steps). Plain English, urgent, and only what was measured or seen."""
     x = f.get("lcp_whole"); n = f.get(code, 0)
     T = {
     "BLOCKED_FROM_GOOGLE": ("your homepage is telling Google not to show it in search results",
@@ -154,29 +185,109 @@ def wording(code, f):
         "Google reads link text to understand what each page is about, and vague links tell it nothing.",
         "vague link text on your homepage",
         ["Find the links that say things like \"click here\" or \"learn more\".", "Rewrite each one to say where it goes, for example \"See our roofing services\"."]),
+    # ---- homepage problems added 18 Dec 2026 ----
+    "NO_CALL_ON_FIRST_SCREEN": ("when your homepage opens on a phone, there's no phone number or call button on the first screen",
+        "That is a red flag for a local business. People searching on a phone often want to call straight away, and if they have to scroll or open a menu to find your number, some will call someone else.",
+        "no phone number or call button on the first screen of your homepage on a phone",
+        ["Add your phone number to the top of your homepage, where it shows on a phone without scrolling.", "Make it a tap-to-call link (the link starts with tel: followed by your number).", "Or add a \"Call now\" button that stays at the top or bottom of the screen on phones.", "Check it on your own phone."]),
+    "BROKEN_FILES": (f"{'one file' if n == 1 else f'{n} files'} that your homepage loads from your own website come{'s' if n == 1 else ''} back as \"not found\" or an error",
+        "That is a red flag. Something on the page is missing or broken for every visitor, and Google's test hits the same errors.",
+        "files on your homepage that fail to load",
+        ["Ask your web person to open the homepage with the browser's developer tools (Network tab) and look for files marked 404 or failed.", "Re-upload the missing images or files, or remove the old references to them.", "Reload the page and check nothing is missing."]),
+    "LINKS_NO_NAME": (f"{n_of(n, 'link', 'links')} on your homepage {'has' if n == 1 else 'have'} no words Google or screen readers can read (usually icon or image links)",
+        "Google reads link words to understand where links go, and people using screen readers hear nothing useful.",
+        "links on your homepage with no readable words",
+        ["Find the icon-only or image-only links on the homepage (social icons, logos, phone or email icons).", "Give each one a short text label (an \"aria-label\", or alt text on the image inside the link).", "Run Google's PageSpeed Insights test again to check."]),
+    # ---- Google Business Profile problems (read off the Google Maps listing; only when it is surely theirs) ----
+    "GBP_UNCLAIMED": ("your Google Business Profile is unclaimed (Google shows a \"Claim this business\" link on it)",
+        "That is a red flag. Until you claim it, you can't control your own details there, like your hours, phone number, website and photos, and it is often the first thing people see when they search for you.",
+        "your unclaimed Google Business Profile",
+        ["Search for your business on Google Maps and tap \"Claim this business\" (or \"Own this business?\").", "Follow the steps to prove you're the owner (Google may send a code by phone, text or email, or ask for a short video).", "Once verified, check your hours, phone number, website and photos are right."]),
+    "GBP_NO_WEBSITE_LINK": ("your Google Business Profile has no link to your website",
+        "That is a red flag. People who find you on Google Maps get no button to reach your website, so they only ever see what Google shows them.",
+        "the missing website link on your Google Business Profile",
+        ["Sign in to your Google Business Profile (search for your business name on Google while signed in).", "Choose \"Edit profile\", then \"Contact\".", "Add your full website address, starting with https, and save."]),
+    "GBP_LINKS_ELSEWHERE": ("the Website button on your Google Business Profile doesn't go to your own website",
+        "That is a red flag. People who tap it end up somewhere else instead of on your site.",
+        "the Website button on your Google Business Profile that doesn't go to your website",
+        ["Sign in to your Google Business Profile.", "Choose \"Edit profile\", then \"Contact\".", "Replace the website address with your own website's address and save."]),
+    "GBP_NO_HOURS": ("your Google Business Profile shows no opening hours",
+        "That is a red flag. People can't tell when you're open, and many will move on to a business that shows its hours.",
+        "the missing opening hours on your Google Business Profile",
+        ["Sign in to your Google Business Profile.", "Choose \"Edit profile\", then \"Hours\".", "Add your opening hours for each day and save."]),
+    "GBP_NO_PHONE": ("your Google Business Profile shows no phone number",
+        "That is a red flag. People who find you on Google Maps have no button to call you.",
+        "the missing phone number on your Google Business Profile",
+        ["Sign in to your Google Business Profile.", "Choose \"Edit profile\", then \"Contact\".", "Add your main phone number and save."]),
+    "GBP_DUPLICATE": (f"there are {f.get('dups')} separate Google Maps listings for your business with the same phone number",
+        "That is a red flag. Duplicate listings split your details across profiles and leave Google and your customers unsure which one is real.",
+        "the duplicate listings for your business on Google Maps",
+        ["Search for your business on Google Maps and note each listing with your phone number.", "Keep the one you manage. On each of the others, choose \"Suggest an edit\", then \"Close or remove\", then \"Duplicate of another place\".", "If you manage a duplicate too, ask Google Business Profile support to merge or remove it."]),
+    "GBP_NO_PHOTOS": ("your Google Business Profile has no photos at all (Google shows an \"Add a photo\" box where they should be)",
+        "That is a red flag. People judge a local business by its photos, and an empty profile gives them nothing to go on.",
+        "the missing photos on your Google Business Profile",
+        ["Sign in to your Google Business Profile.", "Choose \"Add photo\" and upload your logo, a cover photo and a few clear photos of your work, your team or your vans.", "Add a new photo every few weeks."]),
+    "GBP_HOLIDAY_HOURS": (f"your Google Business Profile shows the warning \"Hours might differ\" for {f.get('holiday') or 'an upcoming holiday'}, because your hours for that day haven't been confirmed",
+        "So people checking before they call can't tell whether you're open, and some will call a business that shows clear hours instead.",
+        "the \"Hours might differ\" warning on your Google Business Profile",
+        ["Sign in to your Google Business Profile.", "Choose \"Edit profile\", then \"Hours\", then \"Special hours\".", "Add each upcoming holiday with your hours, or mark it closed. Do this even if your hours are the same as usual, and save."]),
+    "GBP_NO_RECENT_POSTS": ("your Google Business Profile shows no recent posts (updates) from you",
+        "Posts show on your profile when people find you on Google. Without any, your profile looks quieter than competitors who post, and you miss a free way to show your work and offers.",
+        "the lack of recent posts on your Google Business Profile",
+        ["Sign in to your Google Business Profile.", "Choose \"Add update\" and post a photo of a recent job with two or three lines about it.", "Post something new every week or two: a job, a tip or a seasonal offer."]),
+    "GBP_NO_OWNER_PHOTOS": ("none of the photos on your Google Business Profile were added by you, so it only shows what other people uploaded",
+        "You don't get to choose the first impression people get of your business there.",
+        "the missing photos from you on your Google Business Profile",
+        ["Sign in to your Google Business Profile.", "Upload your logo, a cover photo and a few clear photos of your work.", "Add new photos every few weeks."]),
     }
     return T[code]
 
-def maps_finding(m):
-    """One red-flag sentence about the Google Maps listing, only when the listing is surely theirs."""
-    if not m or m.get("state") != "LISTINGS" or m.get("match") != "strong" or m.get("closed"): return None, ""
-    if m.get("unclaimed"):
-        return "GBP_UNCLAIMED", "There is a red flag on Google Maps too: your listing is unclaimed (Google shows a \"Claim this business\" link on it), so you don't control your own details there."
-    if m.get("website_is") == "none":
-        return "GBP_NO_WEBSITE_LINK", "There is a red flag on Google Maps too: your listing has no link to your website, so people who find you there have no button to reach it."
-    if m.get("website_is") == "social":
-        return "GBP_LINKS_ELSEWHERE", "There is a red flag on Google Maps too: the Website button on your listing doesn't go to your own website."
-    if m.get("duplicates", 0) > 1:
-        return "GBP_DUPLICATE", f"There is a red flag on Google Maps too: there are {m['duplicates']} separate listings for your business with the same phone number."
-    return None, ""
+def line(code, f):
+    return LINE.get(code, "").format(dups=f.get("dups"), holiday=f.get("holiday") or "an upcoming holiday")
 
-def main():
-    a = sys.argv[1:]
-    if not a or a[0].startswith("--"):
-        print(json.dumps({"ok": False, "error": "usage: seo-audit.py <url> [--maps <link> --name <business> --phone <phone> --town <town>]"})); return
-    url = a[0] if a[0].startswith("http") else "https://" + a[0]
-    opt = lambda k: a[a.index("--" + k) + 1] if "--" + k in a and a.index("--" + k) + 1 < len(a) else ""
+def gbp_findings(m, f):
+    """Problems on the Google Maps listing, only when the listing is surely theirs. None = could not check."""
+    if not m or m.get("state") != "LISTINGS" or m.get("match") != "strong" or m.get("closed") or m.get("temporarily_closed"):
+        return None
+    out = []
+    if m.get("unclaimed"): out.append("GBP_UNCLAIMED")
+    if m.get("website_is") == "none": out.append("GBP_NO_WEBSITE_LINK")
+    if m.get("website_is") == "social": out.append("GBP_LINKS_ELSEWHERE")
+    if m.get("hours") == "no": out.append("GBP_NO_HOURS")
+    if m.get("listing_phone") in (None, "") and m.get("panel_loaded"): out.append("GBP_NO_PHONE")
+    if m.get("duplicates", 0) > 1: out.append("GBP_DUPLICATE"); f["dups"] = m["duplicates"]
+    if m.get("photos") == "none": out.append("GBP_NO_PHOTOS")
+    if m.get("holiday") is not None: out.append("GBP_HOLIDAY_HOURS"); f["holiday"] = m.get("holiday") or ""
+    if m.get("owner_posts") is False: out.append("GBP_NO_RECENT_POSTS")
+    if m.get("photos") == "some" and m.get("owner_photos") is False and not m.get("unclaimed"): out.append("GBP_NO_OWNER_PHOTOS")
+    return out
+
+def save_first_screen(lh, path):
+    """The first screen of the homepage on a phone, cut from Google's own full-page screenshot."""
+    try:
+        shot = (lh.get("fullPageScreenshot") or {}).get("screenshot") or {}
+        raw = base64.b64decode(shot["data"].split(",", 1)[1])
+        try:
+            from PIL import Image
+            im = Image.open(io.BytesIO(raw)).convert("RGB")
+            w, h = im.size
+            im.crop((0, 0, w, min(h, round(w * 823 / 412)))).save(path, "PNG")
+            return path
+        except ImportError:
+            pass
+        fin = ((lh.get("audits") or {}).get("final-screenshot") or {}).get("details") or {}
+        raw = base64.b64decode(fin["data"].split(",", 1)[1])
+        path = path[:-4] + ".jpg"
+        open(path, "wb").write(raw)
+        return path
+    except Exception:
+        return ""
+
+def measure(url, a, opt):
     pu = urllib.parse.urlparse(url)
+    d = os.path.join(tempfile.gettempdir(), "seo-audit", re.sub(r"[^a-z0-9.-]", "_", pu.netloc.lower().replace("www.", "")) or "site")
+    os.makedirs(d, exist_ok=True)
+    for old in os.listdir(d): os.remove(os.path.join(d, old))   # never leave an older result to be read by --from
     box = {}
     jobs = [threading.Thread(target=psi, args=(url, ["SEO", "PERFORMANCE", "BEST_PRACTICES", "ACCESSIBILITY"], box, "main")),
             threading.Thread(target=psi, args=("http://" + pu.netloc + "/", ["SEO"], box, "http")),
@@ -191,15 +302,16 @@ def main():
     if m:
         if m.get("state") in ("BLOCKED", "ERROR"): verify.update(ok=False, hold_reason="Google Maps could not be opened")
         elif m.get("closed"): verify.update(ok=False, hold_reason="listing says permanently closed")
+        elif m.get("temporarily_closed"): verify.update(ok=False, hold_reason="listing says temporarily closed")
         elif m.get("match") == "strong" and m.get("website_is") == "own" and m.get("same_site") is False:
             verify.update(ok=False, hold_reason="Google Maps listing shows a different website: " + str(m.get("website")))
     code, data = box["main"]
     if code != "200" or "lighthouseResult" not in data:
         msg = (data.get("error") or {}).get("message", "")[:200]
-        print(json.dumps({"ok": False, "url": url, "http": code, "error": msg or "no result", "maps": m, "verify": verify})); return
+        return {"ok": False, "url": url, "http": code, "error": msg or "no result", "maps": m, "verify": verify}
     lh = data["lighthouseResult"]; au = lh.get("audits", {})
     if lh.get("runtimeError", {}).get("code"):
-        print(json.dumps({"ok": False, "url": url, "error": lh["runtimeError"].get("message", "")[:200], "maps": m, "verify": verify})); return
+        return {"ok": False, "url": url, "error": lh["runtimeError"].get("message", "")[:200], "maps": m, "verify": verify}
     score = lambda k: (au.get(k) or {}).get("score")
     num = lambda k: (au.get(k) or {}).get("numericValue")
     items = lambda k: len(((au.get(k) or {}).get("details") or {}).get("items") or [])
@@ -209,39 +321,37 @@ def main():
     pct = lambda k: round(cats[k]["score"] * 100) if (cats.get(k) or {}).get("score") is not None else None
 
     f = {"lcp_whole": int(lcp_s + 0.5) if lcp_s else None}
-    found = []
-    def add(c, n=None):
-        found.append(c)
+    found, speed = [], []
+    def add(c, n=None, to=found):
+        to.append(c)
         if n is not None: f[c] = n
     if score("is-crawlable") == 0: add("BLOCKED_FROM_GOOGLE")
     status = str((au.get("http-status-code") or {}).get("displayValue") or "")
     if score("http-status-code") == 0:
         if status in ("401", "403", "429", "503"):   # the site turned the test away: nothing can be said about it
-            print(json.dumps({"ok": False, "url": url, "error": "site refused Google's test (status " + status + "): skip this business", "maps": m, "verify": verify})); return
+            return {"ok": False, "url": url, "error": "site refused Google's test (status " + status + "): skip this business", "maps": m, "verify": verify}
         add("PAGE_ERROR")
     if final.startswith("http://"): add("NOT_SECURE")
     if score("viewport-insight") == 0 or score("viewport") == 0: add("NOT_MOBILE_FRIENDLY")
     if score("document-title") == 0: add("NO_TITLE")
-    if lcp_s and lcp_s >= 4.0: add("VERY_SLOW_MOBILE")
-    if (data.get("loadingExperience") or {}).get("overall_category") == "SLOW": add("REAL_VISITORS_SLOW")
     if final.startswith("https://") and score("is-on-https") == 0 and items("is-on-https"): add("INSECURE_CONTENT", items("is-on-https"))
     hc, hd = box.get("http", ("", {}))
     hfinal = (hd.get("lighthouseResult") or {}).get("finalDisplayedUrl", "")
     if final.startswith("https://") and hc == "200" and hfinal.startswith("http://") and \
        urllib.parse.urlparse(hfinal).netloc.replace("www.", "") == pu.netloc.replace("www.", ""): add("NO_HTTPS_REDIRECT")
+    # files the homepage loads from the business's own website that come back "not found" or with a server error
+    site = urllib.parse.urlparse(final).netloc.replace("www.", "")
+    broken = {i.get("url") for i in (((au.get("network-requests") or {}).get("details") or {}).get("items") or [])
+              if isinstance(i.get("statusCode"), int) and (i["statusCode"] in (404, 410) or 500 <= i["statusCode"] < 600)
+              and i.get("resourceType") in ("Image", "Stylesheet", "Script", "Font", "Media")
+              and urllib.parse.urlparse(i.get("url") or "").netloc.replace("www.", "") == site}
+    if broken: add("BROKEN_FILES", len(broken))
     if score("meta-description") == 0: add("NO_META_DESCRIPTION")
     if score("crawlable-anchors") == 0 and items("crawlable-anchors"): add("LINKS_GOOGLE_CANT_FOLLOW", items("crawlable-anchors"))
     if score("canonical") == 0: add("BROKEN_CANONICAL")
     if score("robots-txt") == 0 and items("robots-txt"): add("ROBOTS_TXT_ERRORS", items("robots-txt"))
-    ttfb = num("server-response-time")
-    if ttfb and ttfb >= 1000: add("SLOW_SERVER"); f["ttfb"] = round(ttfb / 1000, 1)
-    tbt = num("total-blocking-time")
-    if tbt and tbt >= 600: add("PAGE_FREEZES"); f["tbt"] = round(tbt / 1000, 1)
-    cls = num("cumulative-layout-shift")
-    if cls and cls >= 0.25: add("PAGE_JUMPS")
-    tb = num("total-byte-weight")
-    if tb and tb >= 5_000_000: add("HEAVY_PAGE"); f["mb"] = round(tb / 1_000_000)
     if score("errors-in-console") == 0 and items("errors-in-console"): add("BROWSER_ERRORS", items("errors-in-console"))
+    if score("link-name") == 0 and items("link-name"): add("LINKS_NO_NAME", items("link-name"))
     sc, sd = box.get("sitemap", ("", {}))
     s_status = str((((sd.get("lighthouseResult") or {}).get("audits") or {}).get("http-status-code") or {}).get("displayValue") or "")
     if sc == "200" and s_status in ("404", "410"): add("NO_SITEMAP")   # the address answers "not found"; an XML sitemap makes the test refuse (NOT_HTML)
@@ -249,32 +359,93 @@ def main():
     if score("target-size") == 0: add("TAP_TARGETS_TOO_SMALL")
     if score("color-contrast") == 0: add("TEXT_HARD_TO_READ")
     if score("meta-viewport") == 0 and "NOT_MOBILE_FRIENDLY" not in found: add("ZOOM_BLOCKED")
+    if score("link-text") == 0 and items("link-text"): add("VAGUE_LINK_TEXT", items("link-text"))
+    # speed: measured only so a follow-up can say whether a speed problem named before 18 Dec is still there
+    if lcp_s and lcp_s >= 4.0: add("VERY_SLOW_MOBILE", to=speed)
+    if (data.get("loadingExperience") or {}).get("overall_category") == "SLOW": add("REAL_VISITORS_SLOW", to=speed)
+    ttfb = num("server-response-time")
+    if ttfb and ttfb >= 1000: add("SLOW_SERVER", to=speed); f["ttfb"] = round(ttfb / 1000, 1)
+    tbt = num("total-blocking-time")
+    if tbt and tbt >= 600: add("PAGE_FREEZES", to=speed); f["tbt"] = round(tbt / 1000, 1)
+    cls = num("cumulative-layout-shift")
+    if cls and cls >= 0.25: add("PAGE_JUMPS", to=speed)
+    tb = num("total-byte-weight")
+    if tb and tb >= 5_000_000: add("HEAVY_PAGE", to=speed); f["mb"] = round(tb / 1_000_000)
     waste = sum((i.get("wastedBytes") or 0) for i in (((au.get("image-delivery-insight") or {}).get("details") or {}).get("items") or []))
     if waste >= 500_000:
-        add("OVERSIZED_IMAGES"); f["img"] = f"{round(waste / 1_000_000, 1)} MB" if waste >= 1_000_000 else f"{round(waste / 1000, -1):.0f} KB"
-    if lcp_s and 2.5 < lcp_s < 4.0: add("SLOW_MOBILE")
-    if score("link-text") == 0 and items("link-text"): add("VAGUE_LINK_TEXT", items("link-text"))
-    found.sort(key=ORDER.index)
-    if "PAGE_ERROR" in found:
-        found = ["PAGE_ERROR"]   # everything else was measured on the error page, not on their site
+        add("OVERSIZED_IMAGES", to=speed); f["img"] = f"{round(waste / 1_000_000, 1)} MB" if waste >= 1_000_000 else f"{round(waste / 1000, -1):.0f} KB"
+    if lcp_s and 2.5 < lcp_s < 4.0: add("SLOW_MOBILE", to=speed)
+    page_error = "PAGE_ERROR" in found
+    if page_error:
+        found = ["PAGE_ERROR"]; speed = []   # everything else was measured on the error page, not on their site
         if not (m and m.get("match") == "strong" and m.get("same_site") is True) and verify["ok"]:
             verify.update(ok=False, hold_reason="website returns an error (" + status + ") and Google Maps does not confirm it is their current website")
-    if not found or found[0] not in HEADLINE:
-        found = []   # nothing serious enough to email about
 
-    out = {"ok": True, "url": final, "top_problem": found[0] if found else "NONE", "all_problems": found,
-           "mobile_load_seconds": lcp_s, "speed_score": pct("performance"), "seo_score": pct("seo"),
-           "checked": lh.get("fetchTime", "")[:10]}
-    if found:
-        p, w, s, fx = wording(found[0], f)
-        rest = found[1:]
+    shot = "" if page_error else save_first_screen(lh, os.path.join(d, "first-screen.png"))
+    state = {"url": final, "checked": lh.get("fetchTime", "")[:10], "seo_score": pct("seo"), "homepage": found,
+             "speed": speed, "f": f, "maps": m, "verify": verify, "page_error": page_error, "first_screen": shot}
+    sp = os.path.join(d, "state.json")
+    json.dump(state, open(sp, "w"))
+    return {"ok": True, "final": False, "url": final, "page_error": page_error, "first_screen": shot, "state": sp, "verify": verify, "maps": m,
+            "next": "Look at first_screen, then run: python3 -I tools/seo-audit.py --from " + sp +
+                    " --first-screen nocall|ok|unclear (add --named <CODE> for a follow-up or a reply)"}
+
+def compose(state, screen, named):
+    f = state["f"]; m = state["maps"]; verify = state["verify"]
+    found = list(state["homepage"])
+    gbp = gbp_findings(m, f)
+    found += gbp or []
+    if screen == "nocall" and state.get("first_screen") and not state.get("page_error"): found.append("NO_CALL_ON_FIRST_SCREEN")
+    found.sort(key=ORDER.index)
+    measured = found + state["speed"]
+    out = {"ok": True, "final": True, "url": state["url"], "checked": state["checked"], "seo_score": state["seo_score"],
+           "first_screen_check": screen}
+    lead = found if found and found[0] in HEADLINE else []   # nothing serious enough to email about otherwise
+    out.update(top_problem=lead[0] if lead else "NONE", top_where=("google" if lead and lead[0].startswith("GBP_") else "homepage") if lead else "",
+               all_problems=lead, minor_problems=[] if lead else found)
+    if lead:
+        top = lead[0]
+        p, w, s, fx = wording(top, f)
+        side = "" if top.startswith("GBP_") else next((c for c in lead[1:] if c.startswith("GBP_")), "")
+        rest = [c for c in lead[1:] if c != side]
+        # an email led by a profile problem names the most serious homepage problem next, so it covers both
+        named_next = next((c for c in rest if not c.startswith("GBP_")), rest[0]) if rest and top.startswith("GBP_") else (rest[0] if rest else "")
         more = ""
         if len(rest) == 1: more = "It isn't the only problem. The same check also found " + wording(rest[0], f)[2] + "."
-        elif rest: more = f"It isn't the only problem. The same check found {len(rest)} more, including " + wording(rest[0], f)[2] + "."
-        out.update(problem=p, why=w, short=s, more=more, fix=fx,
-                   shorts={c: wording(c, f)[2] for c in found}, fixes={c: wording(c, f)[3] for c in found})
-    gcode, gline = maps_finding(m)
-    out.update(maps_problem=gcode or "NONE", maps_line=gline, maps=m, verify=verify)
-    print(json.dumps(out))
+        elif rest: more = f"It isn't the only problem. The same check found {len(rest)} more, including " + wording(named_next, f)[2] + "."
+        out.update(problem=p, why=w, short=s, more=more, fix=fx, maps_problem=side or "NONE", maps_line=line(side, f) if side else "",
+                   shorts={c: wording(c, f)[2] for c in lead}, fixes={c: wording(c, f)[3] for c in lead})
+    else:
+        out.update(maps_problem="NONE", maps_line="")
+    if named:
+        same = SAME.get(named, [named])
+        hit = next((c for c in same if c in measured), None)
+        if hit: still = True
+        elif named.startswith("GBP_") and gbp is None: still = None          # the listing could not be checked this time
+        elif named == "NO_CALL_ON_FIRST_SCREEN" and screen not in ("ok", "nocall"): still = None
+        elif named not in ORDER + SPEED: still = None
+        else: still = False
+        c = hit or named
+        try: s, fx = wording(c, f)[2], wording(c, f)[3]
+        except Exception: s, fx = "", []
+        out["named"] = {"code": named, "still_there": still, "found_as": hit or "", "short": s, "fixes": fx}
+    out.update(maps=m, verify=verify)
+    return out
+
+def main():
+    a = sys.argv[1:]
+    opt = lambda k: a[a.index("--" + k) + 1] if "--" + k in a and a.index("--" + k) + 1 < len(a) else ""
+    if "--from" in a:
+        try: state = json.load(open(opt("from")))
+        except Exception as e:
+            print(json.dumps({"ok": False, "error": "cannot read state file: " + str(e)[:150]})); return
+        screen = opt("first-screen")
+        if screen not in ("nocall", "ok", "unclear"):
+            print(json.dumps({"ok": False, "error": "--first-screen must be nocall, ok or unclear"})); return
+        print(json.dumps(compose(state, screen, opt("named")))); return
+    if not a or a[0].startswith("--"):
+        print(json.dumps({"ok": False, "error": "usage: seo-audit.py <url> --maps <link> --name <business> --phone <phone> --town <town>, then seo-audit.py --from <state> --first-screen nocall|ok|unclear [--named <CODE>]"})); return
+    url = a[0] if a[0].startswith("http") else "https://" + a[0]
+    print(json.dumps(measure(url, a, opt)))
 
 main()
