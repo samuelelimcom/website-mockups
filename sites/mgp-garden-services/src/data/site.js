@@ -19,7 +19,7 @@ export const services = [
   {
     key: 'lawn',
     name: 'Lawn care',
-    short: 'Regular mowing, edging and a clean finish, so the lawn looks looked-after every week, not just after a big clean-up.',
+    short: 'Regular mowing, edging and a clean finish, so the lawn looks cared for all the time, not just after a big clean-up.',
     icon: 'M4 20h16M6 20c0-4 1-7 2-9M10 20c0-5 .5-9 2-12M14 20c0-4 1-7 3-10M18 20c0-3 .5-5 1-6',
   },
   {

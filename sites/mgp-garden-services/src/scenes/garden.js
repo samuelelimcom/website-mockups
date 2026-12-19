@@ -304,9 +304,9 @@ export function mount(el) {
   let layout = 'box', lastShift = -1, cFloat = 0;
   function applyOffset(force) {
     const { w, h } = stage.size;
-    if (layout === 'side') { if (force) camera.setViewOffset(w, h, -w * 0.27, 0, w, h); }
+    if (layout === 'side') { if (force) camera.setViewOffset(w, h, -w * 0.22, 0, w, h); }
     else if (layout === 'bottom') {
-      const shift = lerp(0.27, 0.2, clamp(cFloat / (CAMS.length - 1)));
+      const shift = lerp(0.3, 0.1, smoothstep(0, 1, cFloat));
       if (force || Math.abs(shift - lastShift) > 0.002) { lastShift = shift; camera.setViewOffset(w, h, 0, h * shift, w, h); }
     } else if (force) camera.clearViewOffset();
   }
@@ -322,7 +322,7 @@ export function mount(el) {
     a.fromArray(k0.p).lerp(b.fromArray(k1.p), f);
     camTgt.fromArray(k0.t).lerp(b.fromArray(k1.t), f);
     const fit = lerp(k0.fit, k1.fit, f);
-    const need = (fit * (layout === 'side' ? 1.75 : 1)) / (Math.tan((camera.fov * Math.PI) / 360) * Math.min(stage.size.aspect, 1.6));
+    const need = (fit * (layout === 'side' ? 1.95 : 1)) / (Math.tan((camera.fov * Math.PI) / 360) * Math.min(stage.size.aspect, 1.6));
     a.sub(camTgt); const d = a.length();
     camPos.copy(camTgt).addScaledVector(a.normalize(), Math.max(d, need));
   }
@@ -339,6 +339,7 @@ export function mount(el) {
       wetT = smoothstep(0.4, 0.68, p);
       grindT = smoothstep(0.72, 0.94, p);
       camC = p * (CAMS.length - 1) * 0.999;
+      if (hint && !touched) hint.classList.toggle('is-done', p > 0.06);
     } else {
       const t = stage.reduced ? 9 : clock % AUTO;
       wetT = smoothstep(1.5, 7, t) * (1 - smoothstep(14.5, 15.8, t));

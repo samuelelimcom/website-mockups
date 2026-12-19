@@ -11,8 +11,8 @@ import { site, services } from '../data/site.js';
       <article class="chapter chapter--hero">
         <div class="card">
           <p class="eyebrow">Garden services · {site.city}, {site.region}</p>
-          <h1>Perth sand, Perth sun, and a garden that still looks after itself.</h1>
-          <p>Lawns, gardens, reticulation, stump grinding and landscaping, handled by one local team so you can get your weekends back.</p>
+          <h1>Perth sand, Perth sun, and a garden you're glad to come home to.</h1>
+          <p>Lawns, gardens, reticulation, stump grinding and landscaping, handled by one local business so you can get your weekends back.</p>
           <div class="actions">
             <a class="btn" href="#quote">Get a free quote</a>
             <a class="btn btn--ghost" href={`tel:${site.phoneHref}`}>Call {site.phoneDisplay}</a>
@@ -49,7 +49,7 @@ import { site, services } from '../data/site.js';
       <div class="sec__head">
         <p class="eyebrow">Services</p>
         <h2>The whole garden, from the verge to the back fence.</h2>
-        <p class="lede">One call covers the jobs that usually need three different people.</p>
+        <p class="lede">Lawns, garden beds, reticulation and stumps, sorted with one call.</p>
       </div>
       <ul class="svcs">
         {services.map((s, i) => (
@@ -60,6 +60,21 @@ import { site, services } from '../data/site.js';
             <a class="svc__go" href="#quote" data-pick={s.key}>Quote for {s.name.toLowerCase()} <span aria-hidden="true">→</span></a>
           </li>
         ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec work" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Recent work</p>
+        <h2 id="work-h">Real photos of MGP's jobs go here.</h2>
+        <p class="lede">On the live site this row shows the business's own before-and-after photos. Nothing here is a stock photo or someone else's work.</p>
+      </div>
+      <ul class="shots">
+        <li class="shot"><span class="shot__tag">Photo to add</span><p>A lawn after a mow and edge</p></li>
+        <li class="shot"><span class="shot__tag">Photo to add</span><p>A stump before and after grinding</p></li>
+        <li class="shot"><span class="shot__tag">Photo to add</span><p>A garden bed after a tidy-up</p></li>
       </ul>
     </div>
   </section>
@@ -97,7 +112,7 @@ import { site, services } from '../data/site.js';
         <p class="eyebrow">How it works</p>
         <h2>From "I should do something about the garden" to done.</h2>
         <ol class="steps">
-          <li><h3>Tell MGP what the garden needs</h3><p>A minute on the form, or a quick call to {site.phoneDisplay}.</p></li>
+          <li><h3>Tell MGP what the garden needs</h3><p>A minute on the form, or a quick call to <a class="nowrap" href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>.</p></li>
           <li><h3>Get a clear quote</h3><p>For the job you described, before any work starts.</p></li>
           <li><h3>Enjoy the garden</h3><p>One-off clean-ups, or regular visits so it stays that way.</p></li>
         </ol>
