@@ -1,0 +1,25 @@
+---
+import { site } from '../data/site.js';
+---
+<header class="top">
+  <a class="brand" href="/" aria-label={`${site.name} home`}>
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 26v-9M16 17c-5 0-7.500-3.500-7.500-8.500 5 0 7.500 3.500 7.500 8.500zM16 17c5 0 7.500-3.500 7.500-8.500-5 0-7.500 3.500-7.500 8.500z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/><path d="M9 26h14" stroke="#d9661f" stroke-width="2.400" stroke-linecap="round"/></svg>
+    <span><b>{site.name}</b><i>{site.tagline}</i></span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="/#services">Services</a>
+    <a href="/#summer">Perth summers</a>
+    <a href="/#how">How it works</a>
+    <a class="btn btn--sm" href="/#quote">Free quote</a>
+  </nav>
+  <a class="top__call" href={`tel:${site.phoneHref}`}>{site.phoneDisplay}</a>
+  <button class="menu" type="button" aria-controls="nav" aria-expanded="false"><span></span><span></span><i class="sr">Menu</i></button>
+</header>
+<script>
+  const btn = document.querySelector('.menu'), nav = document.getElementById('nav');
+  btn?.addEventListener('click', () => {
+    const open = nav.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  nav?.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); } });
+</script>

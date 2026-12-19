@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site, services } from '../data/site.js';
+---
+<Base title={`Garden, lawn, reticulation and stump grinding in ${site.city}, ${site.region}`} description={`${site.name}: lawn care, gardening, reticulation, stump grinding and landscaping for Perth homes. Call ${site.phoneDisplay} or ask for a free quote.`} path="/">
+  <section class="story" id="story">
+    <Stage surface="garden" mode="scroll" track="#story" class="story__stage" label="A 3D cut-away of a Perth front yard: sandy soil, a lawn, a pop-up sprinkler and an old tree stump" />
+    <div class="story__chapters">
+      <article class="chapter chapter--hero">
+        <div class="card">
+          <p class="eyebrow">Garden services · {site.city}, {site.region}</p>
+          <h1>Perth sand, Perth sun, and a garden that still looks after itself.</h1>
+          <p>Lawns, gardens, reticulation, stump grinding and landscaping, handled by one local team so you can get your weekends back.</p>
+          <div class="actions">
+            <a class="btn" href="#quote">Get a free quote</a>
+            <a class="btn btn--ghost" href={`tel:${site.phoneHref}`}>Call {site.phoneDisplay}</a>
+          </div>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">01 · THE PERTH PROBLEM</p>
+          <h2>Sand drinks the water. Summer does the rest.</h2>
+          <p>Perth's sandy soil lets water run straight past the roots. Add a few 38-degree days and the lawn goes brown in patches, starting wherever the sprinklers miss.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">02 · WATER WHERE THE ROOTS ARE</p>
+          <h2>Retic that pops up, sprays right and switches off.</h2>
+          <p>Well-set reticulation covers the whole lawn on your watering days instead of soaking the paving. Fix the dry spots and the lawn has a chance to green back up.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="card">
+          <p class="num">03 · THE STUMP IN THE CORNER</p>
+          <h2>The stump everyone mows around? Gone.</h2>
+          <p>Stump grinding takes it down below the surface and leaves chips you can use as mulch. The spot can be turfed, planted or paved.</p>
+          <div class="actions"><a class="btn" href="#quote">Ask what yours would cost</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="services">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Services</p>
+        <h2>The whole garden, from the verge to the back fence.</h2>
+        <p class="lede">One call covers the jobs that usually need three different people.</p>
+      </div>
+      <ul class="svcs">
+        {services.map((s, i) => (
+          <li class={`svc svc--${s.key}`}>
+            <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d={s.icon} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3>{s.name}</h3>
+            <p>{s.short}</p>
+            <a class="svc__go" href="#quote" data-pick={s.key}>Quote for {s.name.toLowerCase()} <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec band" id="summer">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow">Gardening in Perth</p>
+        <h2>What a Perth garden is up against.</h2>
+      </div>
+      <div class="facts">
+        <div class="fact">
+          <span class="fact__k">Sand</span>
+          <h3>Water drains away fast</h3>
+          <p>Much of Perth sits on sandy soil that holds little water. Mulch on the beds and the right watering pattern make a real difference.</p>
+        </div>
+        <div class="fact">
+          <span class="fact__k">Rostered days</span>
+          <h3>Sprinklers run on set days</h3>
+          <p>Reticulation in Perth is limited to rostered watering days, so every run has to count. Broken or badly aimed sprinklers waste the whole day's water.</p>
+        </div>
+        <div class="fact">
+          <span class="fact__k">Heat</span>
+          <h3>Summer is long and dry</h3>
+          <p>Lawns and beds need to be ready before the hottest weeks: mown at the right height, weeds out, and every sprinkler working.</p>
+        </div>
+      </div>
+      <p class="facts__note">Check Water Corporation's current watering-day rules for your address.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap split">
+      <div class="sec__head">
+        <p class="eyebrow">How it works</p>
+        <h2>From "I should do something about the garden" to done.</h2>
+        <ol class="steps">
+          <li><h3>Tell MGP what the garden needs</h3><p>A minute on the form, or a quick call to {site.phoneDisplay}.</p></li>
+          <li><h3>Get a clear quote</h3><p>For the job you described, before any work starts.</p></li>
+          <li><h3>Enjoy the garden</h3><p>One-off clean-ups, or regular visits so it stays that way.</p></li>
+        </ol>
+      </div>
+      <QuoteForm />
+    </div>
+  </section>
+</Base>
+<script>
+  document.querySelectorAll('[data-pick]').forEach((a) => a.addEventListener('click', () => {
+    const map = { lawn: 'Lawn mowing & edging', garden: 'Garden tidy-up', retic: 'Reticulation', stump: 'Stump grinding', landscape: 'Landscaping' };
+    const box = document.querySelector(`input[name=job][value="${map[a.dataset.pick]}"]`);
+    if (box) box.checked = true;
+  }));
+</script>
