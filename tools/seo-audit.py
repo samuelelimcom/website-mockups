@@ -19,6 +19,11 @@ listing, or (NO_CALL_ON_FIRST_SCREEN) seen on Google's own screenshot of the hom
 The email wording for each problem is in the output: use it exactly, never add to it.
 Load speed is still measured, but only to answer --named for emails that already named a speed
 problem; it is never reported as a new problem. Never prints the page or the full report.
+
+Never reported as a problem (Samuel, 20 Dec 2026, after an owner's reply: "It's the holidays. No
+one's open. This has to be the stupidest email"): Google's "Hours might differ" notice for a public
+holiday. Google puts it on listings by itself around every holiday; it is not something the
+business got wrong. See NOT_A_PROBLEM below before adding any new check.
 """
 import base64, io, json, os, re, subprocess, sys, tempfile, threading, urllib.parse
 
@@ -29,7 +34,7 @@ ORDER = [  # most serious first: homepage and Google Business Profile (GBP_) pro
     "GBP_LINKS_ELSEWHERE", "NOT_MOBILE_FRIENDLY", "NO_TITLE", "NO_CALL_ON_FIRST_SCREEN", "GBP_NO_HOURS",
     "GBP_NO_PHONE", "GBP_DUPLICATE", "INSECURE_CONTENT", "NO_HTTPS_REDIRECT", "GBP_NO_PHOTOS",
     "BROKEN_FILES", "NO_META_DESCRIPTION", "LINKS_GOOGLE_CANT_FOLLOW", "BROKEN_CANONICAL",
-    "ROBOTS_TXT_ERRORS", "GBP_HOLIDAY_HOURS", "GBP_NO_RECENT_POSTS", "IMAGES_NO_DESCRIPTION", "NO_SITEMAP",
+    "ROBOTS_TXT_ERRORS", "GBP_NO_RECENT_POSTS", "IMAGES_NO_DESCRIPTION", "NO_SITEMAP",
     # from here on: real, but too small to lead an email with. They only count as "more problems".
     "GBP_NO_OWNER_PHOTOS", "BROWSER_ERRORS", "LINKS_NO_NAME", "TAP_TARGETS_TOO_SMALL",
     "TEXT_HARD_TO_READ", "ZOOM_BLOCKED", "VAGUE_LINK_TEXT",
@@ -40,8 +45,14 @@ HEADLINE = ORDER[:ORDER.index("GBP_NO_OWNER_PHOTOS")]
 SPEED = ["VERY_SLOW_MOBILE", "REAL_VISITORS_SLOW", "SLOW_SERVER", "PAGE_FREEZES", "PAGE_JUMPS",
          "HEAVY_PAGE", "SLOW_MOBILE", "OVERSIZED_IMAGES"]
 SAME = {"VERY_SLOW_MOBILE": ["VERY_SLOW_MOBILE", "SLOW_MOBILE"], "SLOW_MOBILE": ["VERY_SLOW_MOBILE", "SLOW_MOBILE"]}
-SERIOUS_GBP = {"GBP_UNCLAIMED", "GBP_NO_WEBSITE_LINK", "GBP_LINKS_ELSEWHERE", "GBP_NO_HOURS", "GBP_NO_PHONE",
-               "GBP_DUPLICATE", "GBP_NO_PHOTOS", "GBP_HOLIDAY_HOURS"}
+# Seen on the listing but NEVER reported: not in an email, not as "more problems", not in Notes.
+# A check belongs here, not in ORDER, when what it sees is seasonal or temporary, is put there by
+# Google itself rather than by something the business did or left undone, or is normal for the
+# business (closed on a public holiday). An owner who reads it should think "that is a real
+# problem", never "of course, so what?". GBP_HOLIDAY_HOURS is Google's "Hours might differ" notice
+# for a public holiday. It is only still read so --named can answer a reply to one of the cold
+# emails that named it (sent 18-20 Dec 2026); it is never a reason for a follow-up.
+NOT_A_PROBLEM = ["GBP_HOLIDAY_HOURS"]
 LINE = {  # the one sentence about the Google Business Profile added to an email led by a homepage problem
     "GBP_UNCLAIMED": "There is a red flag on Google Maps too: your listing is unclaimed (Google shows a \"Claim this business\" link on it), so you don't control your own details there.",
     "GBP_NO_WEBSITE_LINK": "There is a red flag on Google Maps too: your listing has no link to your website, so people who find you there have no button to reach it.",
@@ -50,7 +61,6 @@ LINE = {  # the one sentence about the Google Business Profile added to an email
     "GBP_NO_PHONE": "There is a red flag on your Google Business Profile too: it shows no phone number, so people who find you there can't tap to call.",
     "GBP_DUPLICATE": "There is a red flag on Google Maps too: there are {dups} separate listings for your business with the same phone number.",
     "GBP_NO_PHOTOS": "There is a red flag on your Google Business Profile too: it has no photos at all.",
-    "GBP_HOLIDAY_HOURS": "There is a red flag on your Google Business Profile too: it shows the warning \"Hours might differ\" for {holiday}, because your hours for that day haven't been confirmed.",
     "GBP_NO_RECENT_POSTS": "Your Google Business Profile also needs attention: it shows no recent posts (updates) from you.",
     "GBP_NO_OWNER_PHOTOS": "Your Google Business Profile also needs attention: none of its photos were added by you.",
 }
@@ -227,10 +237,11 @@ def wording(code, f):
         "That is a red flag. People judge a local business by its photos, and an empty profile gives them nothing to go on.",
         "the missing photos on your Google Business Profile",
         ["Sign in to your Google Business Profile.", "Choose \"Add photo\" and upload your logo, a cover photo and a few clear photos of your work, your team or your vans.", "Add a new photo every few weeks."]),
-    "GBP_HOLIDAY_HOURS": (f"your Google Business Profile shows the warning \"Hours might differ\" for {f.get('holiday') or 'an upcoming holiday'}, because your hours for that day haven't been confirmed",
-        "So people checking before they call can't tell whether you're open, and some will call a business that shows clear hours instead.",
-        "the \"Hours might differ\" warning on your Google Business Profile",
-        ["Sign in to your Google Business Profile.", "Choose \"Edit profile\", then \"Hours\", then \"Special hours\".", "Add each upcoming holiday with your hours, or mark it closed. Do this even if your hours are the same as usual, and save."]),
+    # Not a problem (see NOT_A_PROBLEM): only the short phrase and the steps are ever used, for --named.
+    "GBP_HOLIDAY_HOURS": (f"Google shows its \"Hours might differ\" notice for {f.get('holiday') or 'an upcoming holiday'} on your Google Business Profile",
+        "Google adds that notice by itself around public holidays. It goes away once you add special hours for the day.",
+        "the \"Hours might differ\" notice on your Google Business Profile",
+        ["Sign in to your Google Business Profile.", "Choose \"Edit profile\", then \"Hours\", then \"Special hours\".", "Add each upcoming holiday with your hours, or mark it closed, and save. The notice goes away once that is done."]),
     "GBP_NO_RECENT_POSTS": ("your Google Business Profile shows no recent posts (updates) from you",
         "Posts show on your profile when people find you on Google. Without any, your profile looks quieter than competitors who post, and you miss a free way to show your work and offers.",
         "the lack of recent posts on your Google Business Profile",
@@ -243,7 +254,7 @@ def wording(code, f):
     return T[code]
 
 def line(code, f):
-    return LINE.get(code, "").format(dups=f.get("dups"), holiday=f.get("holiday") or "an upcoming holiday")
+    return LINE.get(code, "").format(dups=f.get("dups"))
 
 def gbp_findings(m, f):
     """Problems on the Google Maps listing, only when the listing is surely theirs. None = could not check."""
@@ -257,9 +268,16 @@ def gbp_findings(m, f):
     if m.get("listing_phone") in (None, "") and m.get("panel_loaded"): out.append("GBP_NO_PHONE")
     if m.get("duplicates", 0) > 1: out.append("GBP_DUPLICATE"); f["dups"] = m["duplicates"]
     if m.get("photos") == "none": out.append("GBP_NO_PHOTOS")
-    if m.get("holiday") is not None: out.append("GBP_HOLIDAY_HOURS"); f["holiday"] = m.get("holiday") or ""
     if m.get("owner_posts") is False: out.append("GBP_NO_RECENT_POSTS")
     if m.get("photos") == "some" and m.get("owner_photos") is False and not m.get("unclaimed"): out.append("GBP_NO_OWNER_PHOTOS")
+    return out
+
+def gbp_not_a_problem(m, f):
+    """What the listing shows that is never reported (NOT_A_PROBLEM). None = could not check. Only for --named."""
+    if not m or m.get("state") != "LISTINGS" or m.get("match") != "strong" or m.get("closed") or m.get("temporarily_closed"):
+        return None
+    out = []
+    if m.get("holiday") is not None: out.append("GBP_HOLIDAY_HOURS"); f["holiday"] = m.get("holiday") or ""
     return out
 
 def save_first_screen(lh, path):
@@ -395,9 +413,10 @@ def compose(state, screen, named):
     found = list(state["homepage"])
     gbp = gbp_findings(m, f)
     found += gbp or []
+    seen_only = gbp_not_a_problem(m, f) or []
     if screen == "nocall" and state.get("first_screen") and not state.get("page_error"): found.append("NO_CALL_ON_FIRST_SCREEN")
-    found.sort(key=ORDER.index)
-    measured = found + state["speed"]
+    found = sorted((c for c in found if c not in NOT_A_PROBLEM), key=ORDER.index)
+    measured = found + state["speed"] + seen_only
     out = {"ok": True, "final": True, "url": state["url"], "checked": state["checked"], "seo_score": state["seo_score"],
            "first_screen_check": screen}
     lead = found if found and found[0] in HEADLINE else []   # nothing serious enough to email about otherwise
@@ -423,12 +442,13 @@ def compose(state, screen, named):
         if hit: still = True
         elif named.startswith("GBP_") and gbp is None: still = None          # the listing could not be checked this time
         elif named == "NO_CALL_ON_FIRST_SCREEN" and screen not in ("ok", "nocall"): still = None
-        elif named not in ORDER + SPEED: still = None
+        elif named not in ORDER + SPEED + NOT_A_PROBLEM: still = None
         else: still = False
         c = hit or named
         try: s, fx = wording(c, f)[2], wording(c, f)[3]
         except Exception: s, fx = "", []
-        out["named"] = {"code": named, "still_there": still, "found_as": hit or "", "short": s, "fixes": fx}
+        out["named"] = {"code": named, "still_there": still, "found_as": hit or "", "short": s, "fixes": fx,
+                        "reportable": named not in NOT_A_PROBLEM}   # false: never send a follow-up about it
     out.update(maps=m, verify=verify)
     return out
 
