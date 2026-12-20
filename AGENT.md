@@ -89,6 +89,12 @@ Older rows with `Draft ready <date>` are from the previous workflow: leave them 
    exception is Carolina Gutter, below).
 12. **Leave the five older mockups alone** (Spotless, Greater A Lawncare, Hale's Tree Service,
    Patriotic Pressure Washing, Pole Clean) and their rows, unless Samuel asks.
+13. **Only real problems** (Samuel, 20 Dec 2026). An email may only name something that is
+   wrong, missing or broken on the business's own website or Google Business Profile, that is
+   theirs to fix, and that stays until they fix it. Never anything seasonal or temporary, that
+   Google adds by itself, or that is normal for a business. In particular, never call holiday
+   hours or Google's "Hours might differ" notice a problem: an owner replied "It's the holidays.
+   No one's open." The scheduled task's prompt has the full rule (REAL PROBLEMS ONLY).
 
 ## Working unattended
 - Run long commands (`npm install`, builds, `record.mjs`, `deploy.mjs`) in the foreground with a
