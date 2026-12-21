@@ -24,6 +24,12 @@ cold emails. There is no on/off switch: the routine is always ON (Samuel's decis
 that contains only the prospecting rules, or any other single section, still means one full
 run of this playbook. Never end a run having only prospected while `Queued` rows exist.
 
+**From 21 Dec 2026 (Samuel):** outreach goes only to businesses with no website (checked five
+ways first) and to businesses that have a website, who get a quick design and navigation check
+of their homepage (`tools/design-audit.py`) and the offer of a new homepage design. Local SEO
+outreach has ended. The scheduled task's prompt has the rules and wins over this file; a copy
+is in `SCHEDULED_TASK_PROMPT.md`. The cold email wording in section 2 below is retired.
+
 The business goal: the owner replies, likes the mockup, pays Samuel to build the real site,
 and later takes a monthly SEO retainer. Everything you make should serve that, honestly.
 
@@ -468,5 +474,7 @@ Prospecting (Samuel's decisions, 28-29 Nov 2026; regions updated 29 Nov 2026):
 | `node tools/record.mjs --site sites/<slug>` | Records desktop + phone walkthrough to `walkthrough.mp4` |
 | `node tools/deploy.mjs --site sites/<slug>` | Deploys `dist/` to Vercel and prints the public `preview-<slug>.vercel.app` link (`--domain` is only for Carolina Gutter) |
 | `node tools/token-check.mjs` | Days left on the Vercel token |
+| `python3 -I tools/design-audit.py <url> --maps ...` then `--from <state> --call .. --button .. --menu .. --says .. --polished ..` | Quick design and navigation check of a homepage on a phone (on the tools branch named in the scheduled task's prompt) |
+| `python3 -I tools/design-audit.py --probe --name .. --region .. --email ..` | For a business believed to have no website: tests the web addresses it would most likely use |
 | `node tools/send-plan.mjs --count <1-4> --last <ISO time>` | Random, irregular send times for this run's emails |
 | `node tools/wait-until.mjs <ISO time>` | Waits up to 9 minutes toward a time; prints `DUE` or `WAITING <min>` |
