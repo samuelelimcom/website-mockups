@@ -29,6 +29,9 @@ ways first) and to businesses that have a website, who get a quick design and na
 of their homepage (`tools/design-audit.py`) and the offer of a new homepage design. Local SEO
 outreach has ended. The scheduled task's prompt has the rules and wins over this file; a copy
 is in `SCHEDULED_TASK_PROMPT.md`. The cold email wording in section 2 below is retired.
+Samuel approved the new emails on 21 Dec 2026 (the prompt's APPROVED EMAILS section), and every
+sample homepage is also planned and reviewed with his Design Standard skill (the prompt's
+Mockups section).
 
 The business goal: the owner replies, likes the mockup, pays Samuel to build the real site,
 and later takes a monthly SEO retainer. Everything you make should serve that, honestly.

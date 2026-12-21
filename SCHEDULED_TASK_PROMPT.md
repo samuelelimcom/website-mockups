@@ -16,8 +16,11 @@ History of the larger changes:
 - 21 Dec 2026: WEB DESIGN SWITCH. Local SEO outreach ended. Outreach goes only to businesses
   with no website (five checks first: NO-WEBSITE CHECKS) and to businesses with a website, who
   get a quick design and navigation check of their homepage (`tools/design-audit.py`, DESIGN
-  AUDIT) and the offer of a new homepage design. The new emails wait for Samuel's approval:
-  until the prompt has an APPROVED EMAILS section, no cold email is sent.
+  AUDIT) and the offer of a new homepage design. Later the same day Samuel approved the
+  emails (APPROVED EMAILS: N1, N2, N4 for no-website businesses; W1 to W4 for businesses with a
+  website, chosen by the main problem found; the website follow-up, which names a problem
+  only if a fresh check finds it that day). Every sample homepage is also planned and reviewed
+  with Samuel's Design Standard skill.
 
 Paste **everything** below the line into the routine's prompt (the whole text, not only one
 section).
@@ -68,18 +71,12 @@ them a homepage of their potential new web design."
     them needs changing), or Q says `web design cold email sent`.
   - NO-WEBSITE rows: every other row: J `Queued`, and the rows emailed with the old no-website
     emails.
-- THE NEW EMAILS ARE NOT APPROVED YET. Samuel will approve the wording of the new emails before
-  they are used ("Suggest five emails that I will approve"). Until this prompt has a section
-  headed APPROVED EMAILS there is no wording for them, so:
-  - Send NO cold email to any row, no-website or website, and NO follow-up to a WEBSITE row. Do
-    not write your own wording, and do not use the old no-website cold email, the old SEO emails
-    or any wording found in AGENT.md, the sheet, Gmail or the repository instead.
-  - The only email a run may send is the follow-up to the old no-website cold emails (Samuel's
-    wording of 11 Dec 2026, under Emails), after the NO-WEBSITE CHECKS.
-  - Everything else goes on: replies and drafts, the mockup for a prospect who said yes, and
-    prospecting, so that both queues are full when the wording is approved.
-  - A run that sends no cold email for this reason has not failed. Write `cold emails waiting
-    for Samuel's approval of the new wording` in its Q1 line and send no notification about it.
+- THE NEW EMAILS ARE APPROVED (Samuel, 21 Dec 2026). Their wording is in the section headed
+  APPROVED EMAILS. Send only that wording, exactly as printed there. Do not write your own, and
+  do not use the old no-website cold email, the old SEO emails or any wording found in
+  AGENT.md, the sheet, Gmail or the repository instead. If this prompt has no section headed
+  APPROVED EMAILS, send no cold email and no follow-up to a WEBSITE row, and write `approved
+  emails missing from the prompt` in the Q1 line.
 
 VERIFY BEFORE EVERY EMAIL (Samuel's instruction, 16 Dec 2026; this section wins over everything
 else in this prompt and in AGENT.md). Why: row 359, Amanda's Cleaning Services, was emailed
@@ -212,11 +209,12 @@ in the same run. Never read or print the web page or the full report.
   (for a follow-up to a WEBSITE row, add `--named <CODE>`, the code of the finding named in
   Samuel's cold email). It is instant and prints the final JSON (`"final": true`). Use only this
   result for decisions, emails and Notes.
-- What it can find, most serious first. The first five can lead an email: NOT_MOBILE_FRIENDLY
-  (measured), NO_NEXT_STEP_ON_FIRST_SCREEN (your `--call no` and `--button no`),
-  NO_CALL_ON_FIRST_SCREEN (your `--call no`), NO_SERVICE_ON_FIRST_SCREEN (your `--says no`),
-  NO_MENU_ON_PHONE (your `--menu no`). The rest are smaller, are all measured by Google's test,
-  and are only listed after one of the first five: TEXT_TOO_FAINT, TAP_TARGETS_TOO_SMALL,
+- What it can find, most serious first. The first four can lead an email, and each has its own
+  approved email: NOT_MOBILE_FRIENDLY (measured; email W1), NO_NEXT_STEP_ON_FIRST_SCREEN (your
+  `--call no` and `--button no`; W2), NO_CALL_ON_FIRST_SCREEN (your `--call no`; W3),
+  NO_SERVICE_ON_FIRST_SCREEN (your `--says no`; W4). The rest are smaller and are only listed
+  after one of the first four: NO_MENU_ON_PHONE (your `--menu no`; Samuel approved no email
+  that leads with it), and, measured by Google's test, TEXT_TOO_FAINT, TAP_TARGETS_TOO_SMALL,
   BROKEN_IMAGES, IMAGES_BLURRY, ZOOM_BLOCKED. It never reports load speed, ratings, reviews or
   anything on the Google Business Profile.
 - Fields of the final result: `ok`, `url`, `top_problem`, `why_none`, `all_problems`,
@@ -227,7 +225,13 @@ in the same run. Never read or print the web page or the full report.
   empty), `short` (the top finding as a short phrase), `shorts` (the short phrase for every
   finding), `named` (only with `--named`: `code`, `still_there` true, false or null when it
   could not be re-checked this time, `found_as`, `short`), `maps` (the Maps check result) and
-  `verify` (`checked`, `ok`, `hold_reason`).
+  `verify` (`checked`, `ok`, `hold_reason`). Two more, which the APPROVED EMAILS use: `email` (W1,
+  W2, W3 or W4: the approved email for `top_problem`) and `also` (the sentences for up to two
+  more findings, or empty). And with `--named`, `followup`: `send` true or false; when true,
+  `kind` (`same`: the problem named in the cold email is still there today; `different`: it
+  was fixed and another of the first four was found) and `problem` (the phrase for the
+  follow-up); when false, `why` (`fixed`, `could not re-check`, or the homepage now looks
+  professionally designed).
 - `top_problem` NONE means there is nothing to email this business about: either no finding
   that can lead an email, or `--polished yes` (`why_none` says which). When prospecting: do not
   add the business, note nothing.
@@ -237,13 +241,14 @@ in the same run. Never read or print the web page or the full report.
   auditing for this run, add no new WEBSITE prospects and send no email to WEBSITE rows this
   run, write one dated line in Q1 (`Design audit unavailable: <error, shortened>`), and notify
   Samuel only if no earlier Q1 line today already says so.
-- Copy `intro`, the `findings` sentences, `more` and the `shorts` phrases into emails exactly as
-  the script returned them, in this run. Every one of them is something Google's test measured
-  or Google's own picture of the homepage showed. Do not make them stronger, do not add a
-  finding of your own, do not change a number, and never claim anything about rankings,
-  traffic, lost sales or what customers do beyond those sentences. Never say their website is
-  bad, old, ugly or out of date. An exaggerated, untrue or rude claim in Samuel's name is worse
-  than no email.
+- What an email may say about their website: the approved wording of the email the result
+  names, the `also` sentences and the `followup.problem` phrase, each copied exactly as
+  printed or returned, in this run. (`intro`, `findings`, `more` and `shorts` are for Notes and
+  reply drafts.) Every one of them is something Google's test measured or Google's own picture
+  of the homepage showed. Do not make them stronger, do not add a finding of your own, do not
+  change a number, and never claim anything about rankings, traffic, lost sales or what
+  customers do beyond the approved wording. Never say their website is bad, old, ugly or out
+  of date. An exaggerated, untrue or rude claim in Samuel's name is worse than no email.
 - For a mockup build only: add `--pages` to step 1 and it also saves the whole homepage as
   pictures (`pages`), so you can see what the business says about itself today.
 
@@ -263,8 +268,9 @@ public holiday, and a business that is closed on a holiday has done nothing wron
 - Never mention holidays, opening hours, Google's "Hours might differ" notice or anything else
   on a Google listing in a cold email, follow-up or draft, as a problem or in passing.
 - Check every email to a WEBSITE row after writing it and before sending it. Everything it says
-  about their website must be a sentence from this run's design audit, copied exactly. If, in
-  your judgement, one of those sentences is about something seasonal or temporary, or is plainly
+  about their website must be the approved wording of the email this run's design audit named
+  (`email`), or a sentence or phrase from this run's design audit, copied exactly. If, in your
+  judgement, any of it is about something seasonal or temporary, or is plainly
   not true of the picture you looked at, do not send that email and do not reword it: for a
   cold email set J `Held: finding not worth an email (<CODE>)`; for a follow-up leave J and set
   W `Held <date>: finding not worth an email (<CODE>)`. Add the same line to Q and list the row
@@ -274,8 +280,8 @@ TOOLS (16 Dec 2026; updated 18, 20 and 21 Dec 2026). Three scripts live on the b
 `claude/zealous-hypatia-d74p0e` of the repository, not on `main`. At the start of every run,
 from the repository root:
 `git fetch --depth 1 origin claude/zealous-hypatia-d74p0e && git checkout FETCH_HEAD -- tools/seo-audit.py tools/maps-check.mjs tools/design-audit.py`
-Then run `grep -c NOT_A_PROBLEM tools/seo-audit.py` and `grep -c polished tools/design-audit.py`:
-each must print a number above 0. If one prints 0 or the file is missing, these are old copies
+Then run `grep -c NOT_A_PROBLEM tools/seo-audit.py`, `grep -c polished tools/design-audit.py` and
+`grep -c followup tools/design-audit.py`: each must print a number above 0. If one prints 0 or the file is missing, these are old copies
 (the branch `claude/prospecting-tools` still holds old copies: never fetch the tools from
 there). Treat that as tools that could not be fetched.
 Do not edit or rewrite these files, and do not recreate them from memory. If the fetch fails,
@@ -347,7 +353,7 @@ Daily outreach (Samuel's decisions, 29 Nov, 16 Dec and 21 Dec 2026):
 - Per run: up to 2 cold emails and up to 2 due follow-ups, at most 100 sent per UTC day in
   total (count today's dates in U and W). Plan every send with `tools/send-plan.mjs` and send
   each one at its planned time, one at a time.
-- Cold emails (only once the APPROVED EMAILS section exists): one to a NO-WEBSITE row (J
+- Cold emails (wording: APPROVED EMAILS): one to a NO-WEBSITE row (J
   `Queued`) and one to a WEBSITE row (J `Queued design` or `Queued SEO`) when both queues have
   a row that passes; when one queue has none, both from the other. Oldest row first in each
   queue, keeping the last 7 days of cold emails close to the region mix (US 60%, UK 15%, AU
@@ -357,8 +363,9 @@ Daily outreach (Samuel's decisions, 29 Nov, 16 Dec and 21 Dec 2026):
   row; (2) apply VERIFY BEFORE EVERY EMAIL: for a NO-WEBSITE row the five NO-WEBSITE CHECKS;
   for a WEBSITE row both steps of the DESIGN AUDIT with the Maps arguments on the website in
   Notes. If `top_problem` is NONE, set J `Skipped: no design finding on recheck` (or `Skipped:
-  website already well designed` when `why_none` says so) and take the next row. Write the
-  email from this fresh result only, then apply the check under REAL PROBLEMS ONLY. Add the
+  website already well designed` when `why_none` says so) and take the next row. Send the
+  approved email this fresh result names in `email`, filled in from this result only, then
+  apply the check under REAL PROBLEMS ONLY. Add the
   fresh result to Notes (`Design audit <date>: <top_problem> (all: <all_problems>; first screen
   call <answer>, button <answer>, menu <answer>, says <answer>); Maps: <match>, website <same /
   none / other>`); the finding named in the cold email is this `top_problem`. Take the next
@@ -371,28 +378,124 @@ Daily outreach (Samuel's decisions, 29 Nov, 16 Dec and 21 Dec 2026):
   Check again right before sending. Exactly one follow-up per business, ever. SEO rows never
   get one: skip them when looking for due follow-ups and leave their W empty.
 - No-website follow-up: only after the five NO-WEBSITE CHECKS.
-- Website follow-up (only once the APPROVED EMAILS section exists): find CODE, the finding named
-  in the cold email (the `top_problem` in the latest `Design audit` line in Notes). Right
-  before sending, run both steps of the DESIGN AUDIT with the Maps arguments again, with
-  `--named <CODE>` in step 2, and apply VERIFY BEFORE EVERY EMAIL. `named.still_there` false:
-  send nothing, set W `Skipped <date>: fixed` and add the same to Q. `named.still_there` null
-  (it could not be re-checked this time): send nothing this run, add to Q `<date>: follow-up put
-  off, could not re-check <CODE>`, and try again in a later run; when Q already has three such
-  lines for the row, set W `Held <date>: could not re-check <CODE>` instead. `named.still_there`
-  true: send the follow-up.
+- Website follow-up (Samuel, 21 Dec 2026: "Make sure to check again if the problem is true, if
+  not, then provide a different problem"): find CODE, the finding named in the cold email (the
+  `top_problem` in the latest `Design audit` line in Notes). Right before sending, run both
+  steps of the DESIGN AUDIT with the Maps arguments again, with `--named <CODE>` in step 2, and
+  apply VERIFY BEFORE EVERY EMAIL. Then go by `followup` in the result:
+  - `send` true, `kind` `same`: the problem is still there today. Send the follow-up (APPROVED
+    EMAILS, "still there" wording) with `followup.problem`.
+  - `send` true, `kind` `different`: the problem named in the cold email is gone and the check
+    found another one today. Send the follow-up ("different problem" wording) with
+    `followup.problem`, and add a fresh `Design audit <date>` line to Notes.
+  - `send` false, `why` `could not re-check`: send nothing this run, add to Q `<date>:
+    follow-up put off, could not re-check <CODE>`, and try again in a later run; when Q already
+    has three such lines for the row, set W `Held <date>: could not re-check <CODE>` instead.
+  - `send` false, any other `why`: nothing is wrong that an email may lead with. Send nothing,
+    set W `Skipped <date>: fixed` and add the same to Q.
+  Never name a problem in a follow-up because an earlier run found it: only what this run's
+  check found today.
 - After each send fill the row as AGENT.md step 2 says: cold email N (the exact subject sent),
   O, P (`<thread link> (thread <threadId>)`), U and J `Emailed <date>`; follow-up W and J
-  `Followed up <date>`. Add to Q `<date>: no-website cold email sent`, `<date>: web design cold
-  email sent (<top_problem>)` or the matching follow-up line.
+  `Followed up <date>`. Add to Q `<date>: no-website cold email sent (N1, N2 or N4)`, `<date>: web
+  design cold email sent (<email>, <top_problem>)`, `<date>: no-website follow-up sent` or
+  `<date>: web design follow-up sent (<same or different>: <code named>)`.
+
+APPROVED EMAILS (Samuel chose and approved this wording on 21 Dec 2026: "Use these for variety:
+N1, N2, N4 / W1, W2, W3 (only when it's true), W4". Send it exactly as printed. Change no word
+and add no sentence. Fill in only <Business>, <Town> and the parts that come from this run's
+design audit. N3, N5 and W5 were suggested and not chosen: they do not exist.)
+- How each one is sent: a cold email is a new email to the address in D; a follow-up goes in
+  the same thread (`replyThreadId` from P) with the same subject. Plain `body`,
+  `includeSignature: false`, no attachments, no web addresses. Each ` / ` below is a line
+  break, with an empty line between paragraphs and before `Kind regards,`. Every email starts
+  with `Hi there,` and ends with `Kind regards,` / `Samuel`.
+- <Business> is the name in A. <Town> is the town in C, without state, county or postcode.
+- COLD EMAIL TO A NO-WEBSITE ROW: N1, N2 and N4 take turns, in that order. Find the newest row
+  (by U) whose subject in N is one of the three below and send the next one in the turn; if
+  there is none yet, send N1. N2 needs a town: if C names no town, send the next one instead.
+  All three open with the same first paragraph and close with the same offer:
+  First paragraph: `I looked for a <Business> website and couldn't find one.`
+  Offer: `I design websites for local businesses. I can put together a homepage for <Business>
+  and send it to you, free, so you can see what customers would find. Want me to send it over?`
+  - N1. Subject `<Business> has no website for customers to check`. Body:
+    `Hi there,` / first paragraph / `A lot of people look a business up before they call. With
+    no website, they can't see your services, your work or your prices, and some will call a
+    competitor who has one. You never hear about those jobs, because that customer never gets
+    in touch.` / offer / `Kind regards,` / `Samuel`
+  - N2. Subject `Jobs <Business> may be losing without a website`. Body:
+    `Hi there,` / first paragraph / `Think of a customer in <Town> choosing between two
+    businesses. One has a website showing what they do and photos of their work. The other has
+    only a phone number. Most people call the one they can check out first, and without a
+    website, that isn't you.` / offer / `Kind regards,` / `Samuel`
+  - N4. Subject `Customers can't see what <Business> offers`. Body:
+    `Hi there,` / first paragraph / `Right now a new customer has to phone you just to learn
+    the basics: what you do, where you work, what it might cost. Many people won't make that
+    call. They pick a business that answers those questions on its website, and you lose the
+    enquiry before it starts.` / offer / `Kind regards,` / `Samuel`
+- COLD EMAIL TO A WEBSITE ROW: the one this run's design audit names in `email`. Never pick one
+  yourself, and never send one the result does not name. The body is: `Hi there,` / opening /
+  problem / cost / the "also" part (only when `also` is not empty) / offer / `Kind regards,` /
+  `Samuel`.
+  Opening: `I opened the <Business> homepage on a phone, the way a lot of your customers will.`
+  "Also" part: the line `I also noticed:` and then each sentence of `also` on its own line,
+  each starting with `- `, copied exactly.
+  Offer: `I design websites for local businesses. I can put together a homepage showing how a
+  new <Business> website could look and send it to you, free. Want me to send it over?`
+  - W1 (NOT_MOBILE_FRIENDLY). Subject `The <Business> website is hard to read on a phone`.
+    Problem: `Your homepage isn't built for phones. It opens as a shrunken desktop page, so
+    people have to pinch and zoom to read it.`
+    Cost: `When a page is this hard to read, many people don't struggle with it. They go back
+    to Google and tap the next business. That is a customer who found you and still went
+    somewhere else.`
+  - W2 (NO_NEXT_STEP_ON_FIRST_SCREEN). Subject `Phone visitors to <Business> can't see how to
+    contact you`.
+    Problem: `The first screen has no phone number and no button to call, book or ask for a
+    quote, so a visitor isn't shown how to reach you.`
+    Cost: `Someone who lands on your site is often ready to call or book. If they can't see how
+    within a few seconds, some will go back and pick a business whose number is right in front
+    of them. Each one is a job you were close to getting.`
+  - W3 (NO_CALL_ON_FIRST_SCREEN). Subject `No phone number on the first screen of the
+    <Business> website`.
+    Problem: `There's no phone number or call button on the first screen, so someone who wants
+    to call has to go looking for it.`
+    Cost: `People on a phone often want to call straight away. If the number isn't there to
+    tap, some won't scroll to find it. They'll call the next business instead.`
+  - W4 (NO_SERVICE_ON_FIRST_SCREEN). Subject `The top of the <Business> homepage doesn't say
+    what you do`.
+    Problem: `The first screen doesn't say what kind of work you do, so a new visitor can't
+    tell at a glance that they're in the right place.`
+    Cost: `People decide in a few seconds whether to stay. If they're not sure you do the work
+    they need, some will leave before they scroll, even though you could have helped them.`
+  - ONLY WHEN IT IS TRUE (Samuel, of W3; it holds for all four). W2 and W3 say the first screen
+    has no phone number. Before sending either, open `first_screen` once more and look for
+    nothing but a phone number, a call button or a phone icon: in the top bar, beside the logo,
+    in the headline area, in every button, and in any bar fixed to the bottom of the screen.
+    Before sending W4, read every word in the picture once more for the kind of work. If you
+    find it, or are no longer sure, run step 2 again with the corrected answer (`yes` or
+    `unclear`) and go by the new result, which may name a different email or none.
+- FOLLOW-UP TO A WEBSITE ROW (after the fresh check under Daily outreach; <problem> is
+  `followup.problem` from this run, copied exactly):
+  - "Still there" wording (`kind` `same`), Samuel's:
+    `Hi there,` / `I looked at your homepage again today, and it's still there: <problem>.
+    Every week it stays, some of the people who find you on a phone will go elsewhere. If you'd
+    like to see how a new homepage for <Business> could look, just reply "yes" and I'll send it
+    over. It's free to look at.` / `Kind regards,` / `Samuel`
+  - "Different problem" wording (`kind` `different`): the same email with only its opening
+    changed, because "it's still there" would not be true:
+    `Hi there,` / `I looked at your homepage again today, and there's something else I
+    noticed: <problem>. Every week it stays, some of the people who find you on a phone will go
+    elsewhere. If you'd like to see how a new homepage for <Business> could look, just reply
+    "yes" and I'll send it over. It's free to look at.` / `Kind regards,` / `Samuel`
 
 Emails:
-- Cold email to a NO-WEBSITE row: NOT APPROVED YET. Do not send one.
-- Cold email to a WEBSITE row: NOT APPROVED YET. Do not send one.
-- Follow-up to a WEBSITE row: NOT APPROVED YET. Do not send one.
+- Cold email to a NO-WEBSITE row, cold email to a WEBSITE row and follow-up to a WEBSITE row:
+  the wording in APPROVED EMAILS, below, and nothing else.
 - The old no-website cold email (Samuel's 11 Dec 2026 wording, still printed in AGENT.md) and
   the old SEO emails are retired: never send them.
-- Follow-up to the old no-website cold emails (Samuel's wording, 11 Dec 2026; NOT for SEO rows
-  or WEBSITE rows; only after the five NO-WEBSITE CHECKS show the business has no website):
+- Follow-up to a NO-WEBSITE row, whether it got an old no-website cold email or N1, N2 or N4
+  (Samuel's wording, 11 Dec 2026, which he kept on 21 Dec 2026; NOT for SEO rows or WEBSITE
+  rows; only after the five NO-WEBSITE CHECKS show the business has no website):
   same thread (`replyThreadId` from P), same subject, plain `body`, `includeSignature: false`,
   exactly this:
   `Hi there,` / `Just checking in on this. If a website isn't a priority right now, no problem
@@ -503,6 +606,27 @@ not SEO rows):
 
 Mockups (the sample homepage; for NO-WEBSITE rows and WEBSITE rows that replied yes):
 - The home page only, built with `skills/web-redesigner` as AGENT.md B1 to B6 describe.
+- DESIGN STANDARD (Samuel, 21 Dec 2026: "Whenever you create a homepage if the client wants to
+  see the homepage, make sure to also use /design-standard:design-standard skill always").
+  Every homepage built for a prospect also uses Samuel's Design Standard skill. Load it with
+  the Skill tool before B1. Its name depends on the session: `anthropic-skills:design-standard`
+  in scheduled runs, `design-standard:design-standard` in others. Use the one your list of
+  skills shows. Use it twice:
+  1. Before building, its "Plan" job: the main action of the homepage, the order of its
+     content, and the trust evidence it needs. Write the result into `sites/<slug>/BRIEF.md`
+     and build to it. Runs are unattended: ask nothing, state assumptions in `BRIEF.md`.
+  2. After AGENT.md B3 passes and before deploying, its "Review a design" job on the
+     screenshots of the finished homepage in `sites/<slug>/shots/`, phone and desktop, header
+     to footer. Save the review as `sites/<slug>/DESIGN-REVIEW.md`. Fix every finding it marks
+     must fix, Critical or Major, rebuild, take new screenshots and review again. Deploy only
+     when the verdict is no longer "Revise first".
+  Samuel's rules in AGENT.md and this prompt win where the standard asks for something else:
+  no ratings, reviews or testimonials, nothing invented about the business, the concept
+  notice and `noindex` stay, and forms send nothing. Add to Q `<date>: design standard review:
+  <verdict>, <number> findings fixed`.
+  If the skill is not in your list of skills or will not load, build nothing this run: leave
+  the row as it is, add to Q `<date>: mockup not built, Design Standard skill unavailable`,
+  and notify Samuel.
 - Before building for a NO-WEBSITE row, run the five NO-WEBSITE CHECKS. If any says it has or
   may have a website, build nothing: add the address to I and Q and notify Samuel, who decides.
 - Before building for a WEBSITE row, run step 1 of the DESIGN AUDIT with the Maps arguments and
@@ -629,8 +753,8 @@ Notify Samuel only when a prospect replied (interested, refusing or asking about
 a reply draft or courtesy draft is ready, the Vercel token is missing or invalid, a mockup could
 not be deployed, the design audit, the Maps check or the tools are unavailable (once a day at
 most each), a queue is empty and no new prospect could be found, or the run could not do its job
-(mailbox, sending or sheet problem). While the new emails are not approved, a run that sends no
-cold email is normal and sends no notification. A quiet run sends no notification.
+(mailbox, sending or sheet problem), or a mockup could not be built because the Design Standard
+skill was unavailable. A quiet run sends no notification.
 
 Finish with a short summary: replies, emails sent (which kind, and today's totals), rows skipped
 or held (row, business, reason, and any website found), drafts created (which kind), prospects

@@ -13,6 +13,10 @@ For Samuel's web design outreach (his instruction, 21 Dec 2026). Three commands:
                                      --menu yes|no|unclear --says yes|no|unclear --polished yes|no
                                      [--named <CODE>]
     Prints ONE line of JSON with "final": true: what was found and the sentences for the email.
+    "email" names the approved email for the top finding (W1 to W4), "also" holds the sentences
+    for up to two more findings. With --named, "followup" says whether a follow-up may be sent
+    and which problem it names: the same one if it is still there today, a different strong one
+    if it was fixed, none if nothing strong is left.
  3. python3 -I tools/design-audit.py --probe --name "<Business>" --region US|UK|AU|CA [--email <address>]
     For a business believed to have NO website: tests the web addresses it would most likely use
     (its email domain, unless that is a free mail service, and its name as a .com and as its
@@ -48,7 +52,10 @@ ANSWERS = ("yes", "no", "unclear")
 ORDER = ["NOT_MOBILE_FRIENDLY", "NO_NEXT_STEP_ON_FIRST_SCREEN", "NO_CALL_ON_FIRST_SCREEN",
          "NO_SERVICE_ON_FIRST_SCREEN", "NO_MENU_ON_PHONE", "TEXT_TOO_FAINT", "TAP_TARGETS_TOO_SMALL",
          "BROKEN_IMAGES", "IMAGES_BLURRY", "ZOOM_BLOCKED"]
-STRONG = ORDER[:ORDER.index("TEXT_TOO_FAINT")]
+STRONG = ORDER[:ORDER.index("NO_MENU_ON_PHONE")]
+# Samuel approved one email per STRONG finding (21 Dec 2026). The agent sends the one named here.
+EMAIL = {"NOT_MOBILE_FRIENDLY": "W1", "NO_NEXT_STEP_ON_FIRST_SCREEN": "W2", "NO_CALL_ON_FIRST_SCREEN": "W3",
+         "NO_SERVICE_ON_FIRST_SCREEN": "W4"}
 SEEN = {"NO_NEXT_STEP_ON_FIRST_SCREEN", "NO_CALL_ON_FIRST_SCREEN", "NO_SERVICE_ON_FIRST_SCREEN", "NO_MENU_ON_PHONE"}
 FREE_MAIL = set("""gmail googlemail yahoo ymail rocketmail hotmail outlook live msn icloud me mac aol aim btinternet
 btopenworld sky virginmedia virgin talktalk ntlworld blueyonder tiscali bigpond optusnet iinet internode tpg westnet
@@ -255,7 +262,8 @@ def compose(state, ans, polished, named):
         words = {1: "One thing", 2: "Two things", 3: "Three things"}
         out.update(intro=words[len(shown)] + " stood out:", findings=[wording(c, f)[0] for c in shown],
                    more=("The same check found " + ("one more smaller thing." if rest == 1 else f"{NUM[rest].lower() if rest < len(NUM) else rest} more smaller things.")) if rest else "",
-                   short=wording(lead[0], f)[1], shorts={c: wording(c, f)[1] for c in lead})
+                   short=wording(lead[0], f)[1], shorts={c: wording(c, f)[1] for c in lead},
+                   email=EMAIL[lead[0]], also=[wording(c, f)[0] for c in lead[1:3]])
     if named:
         if named not in ORDER: still = None
         elif named in found: still = True
@@ -272,6 +280,16 @@ def compose(state, ans, polished, named):
         try: s = wording(hit or named, f)[1]
         except Exception: s = ""
         out["named"] = {"code": named, "still_there": still, "found_as": hit, "short": s}
+        # The follow-up names a problem only if this check found it today. Fixed: name a different
+        # STRONG one if there is one, otherwise send nothing.
+        if still is None: fu = {"send": False, "why": "could not re-check"}
+        elif not lead: fu = {"send": False, "why": why_none if polished == "yes" else "fixed"}
+        elif still and hit in lead: fu = {"send": True, "kind": "same", "problem": wording(hit, f)[1]}
+        else:
+            other = next((c for c in lead if c in STRONG and c not in (named, hit)), "")
+            fu = ({"send": True, "kind": "different", "code": other, "problem": wording(other, f)[1]} if other
+                  else {"send": False, "why": "fixed"})
+        out["followup"] = fu
     out.update(maps=m, verify=verify)
     return out
 
