@@ -409,7 +409,9 @@ design audit. N3, N5 and W5 were suggested and not chosen: they do not exist.)
   the same thread (`replyThreadId` from P) with the same subject. Plain `body`,
   `includeSignature: false`, no attachments, no web addresses. Each ` / ` below is a line
   break, with an empty line between paragraphs and before `Kind regards,`. Every email starts
-  with `Hi there,` and ends with `Kind regards,` / `Samuel`.
+  with `Hi there,` and ends with `Kind regards,` / `Samuel`. Where quoted wording runs
+  over several lines of this prompt, that is only this prompt's line wrapping: in the email
+  each quoted paragraph is one unbroken paragraph.
 - <Business> is the name in A. <Town> is the town in C, without state, county or postcode.
 - COLD EMAIL TO A NO-WEBSITE ROW: N1, N2 and N4 take turns, in that order. Find the newest row
   (by U) whose subject in N is one of the three below and send the next one in the turn; if
