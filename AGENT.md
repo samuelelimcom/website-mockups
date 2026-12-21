@@ -163,8 +163,9 @@ When that is true, skip this section. Create no draft and send no email for this
     create the courtesy reply draft (below) and notify Samuel:
     `<Business> said no: "<short quote>". Courtesy reply draft ready: <link>.`
   - **Bounce / address not found** (mailer-daemon in the thread): J `Bounced`.
-  - **Auto-reply / out of office:** ignore; the row keeps its status (an auto-reply does not
-    block the follow-up).
+  - **Auto-reply / out of office:** the row keeps its status and gets no draft, but the
+    follow-up waits (the scheduled task's prompt, AUTO-REPLIES: no earlier than 2 days after
+    the day they say they are back, or 14 Jan 2027 when they name no day).
   - **Operations help** (they want help with operations or workload rather than a website,
     answering the follow-up's second offer): J `Operations lead <date>`, V `<date>: <summary>`,
     build nothing, draft nothing, and notify Samuel:
@@ -329,7 +330,8 @@ Only the reply drafts in B6 carry the signature.
 ### Follow-ups
 - Due for a row whose J is `Emailed …`, W is empty, U is 7 or more days ago, and Gmail shows no
   message from the prospect in the thread or from their address (check again right before
-  sending; an out-of-office auto-reply does not count). Oldest first, at most 2 per run.
+  sending; an auto-reply is not a message from the prospect, but it moves the day: see the
+  scheduled task's prompt, AUTO-REPLIES). Oldest first, at most 2 per run.
 - Send with `send_message`: `replyThreadId` = the outreach thread id (from P), `to` = the
   address in D, the same subject as the cold email, plain `body`, `includeSignature: false`.
 - Body (Samuel's wording, 11 Dec 2026), exactly this with only `<Business>` filled in, no opt-out

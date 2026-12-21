@@ -20,7 +20,9 @@ History of the larger changes:
   emails (APPROVED EMAILS: N1, N2, N4 for no-website businesses; W1 to W4 for businesses with a
   website, chosen by the main problem found; the website follow-up, which names a problem
   only if a fresh check finds it that day). Every sample homepage is also planned and reviewed
-  with Samuel's Design Standard skill.
+  with Samuel's Design Standard skill. Later again: AUTO-REPLIES. A business whose automatic
+  reply names the day it is back gets its follow-up no earlier than 2 days after that day; with
+  no day named, no earlier than 14 Jan 2027.
 
 Paste **everything** below the line into the routine's prompt (the whole text, not only one
 section).
@@ -375,9 +377,29 @@ Daily outreach (Samuel's decisions, 29 Nov, 16 Dec and 21 Dec 2026):
   NO-WEBSITE CHECKS, the DESIGN AUDIT or REAL PROBLEMS ONLY has not failed: say so in Q1, with
   the row numbers.
 - Follow-up is due when J is still `Emailed ...`, W is empty, U is 7 or more days ago, and Gmail
-  shows no message from the prospect (an out-of-office auto-reply does not count). Oldest first.
+  shows no message from the prospect (an auto-reply is not a message from the prospect, but it
+  moves the day: AUTO-REPLIES, next). Oldest first.
   Check again right before sending. Exactly one follow-up per business, ever. SEO rows never
   get one: skip them when looking for due follow-ups and leave their W empty.
+- AUTO-REPLIES (Samuel, 21 Dec 2026: "Send follow ups to businesses with auto-replies 2 days
+  after their resume date. If not date is specified, send it at January 14"). This replaces
+  AGENT.md's "an auto-reply does not block the follow-up". An auto-reply is an automatic
+  message from the prospect's address or in the outreach thread, received after the cold
+  email: out of office, closed for the holidays, on leave, "we have received your message".
+  It is still not a reply (the row keeps its status, no draft), but it moves the follow-up:
+  - It names the day they are back, reopen or resume ("closed until 11 Jan", "back in the
+    office on 4 January"): the follow-up is not due before that day plus 2 days. A date with
+    no year is the next such date after the day the auto-reply was sent.
+  - It names no such day: the follow-up is not due before 14 Jan 2027.
+  - The follow-up is due on the later of that day and the usual day (U plus 7 days). With
+    several auto-replies on a row, go by the latest one.
+  - The first time a run sees the auto-reply (in the replies step, or in the Gmail check right
+    before sending), add to Q `<date>: auto-reply (<back YYYY-MM-DD / no date>), follow-up not
+    before <YYYY-MM-DD>`, leave W empty and send nothing to that row. Later runs go by that Q
+    line: until its day comes the row is passed over and does not count as a row checked. From
+    that day on it is an ordinary due follow-up, with every check in this prompt.
+  - Read the day from the auto-reply itself and never guess one. If you cannot tell which day
+    it means, treat it as naming no day.
 - No-website follow-up: only after the five NO-WEBSITE CHECKS.
 - Website follow-up (Samuel, 21 Dec 2026: "Make sure to check again if the problem is true, if
   not, then provide a different problem"): find CODE, the finding named in the cold email (the
@@ -572,7 +594,8 @@ people who answer still get a draft):
     admin ever eats into your week, like sending invoices, keeping up with emails or organizing
     your team, that's something I help with too. My website is linked below if you're curious.`
     / `All the best with <Business>.`
-- Bounces and auto-replies as usual (`Bounced`, or the row keeps its status); no draft.
+- Bounces and auto-replies as usual (`Bounced`, or the row keeps its status); no draft. An
+  auto-reply also moves the follow-up: add the Q line AUTO-REPLIES asks for (Daily outreach).
 
 Courtesy reply to a refusal (Samuel's decisions, 29 Nov 2026; NO-WEBSITE rows and WEBSITE rows,
 not SEO rows):
