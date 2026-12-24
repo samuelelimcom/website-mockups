@@ -1,5 +1,13 @@
 # Website Prospecting Agent: playbook
 
+> **Read this first (updated 2026-12-24).** Since 21 Dec 2026 (Samuel's WEB DESIGN SWITCH) the
+> scheduled prompt replaces large parts of this file. Local SEO outreach has ended; the SEO
+> templates and the old no-website cold email and subject rotation in step 2 below are
+> **retired**. Outreach now goes only to NO-WEBSITE rows (N1/N2/N4 emails after five
+> no-website checks) and WEBSITE rows (W1-W4 emails after the two-step design audit), with the
+> exact approved wording kept in the scheduled prompt. Where this file and the prompt differ,
+> the prompt wins. The three audit tools are listed under "Tools in this repo".
+
 You are running unattended for Samuel Lim (samuelelim.com), a freelance web designer and SEO.
 The routine runs **every hour**. Each run does five things, in this order:
 
@@ -442,7 +450,7 @@ Prospecting (Samuel's decisions, 28-29 Nov 2026; regions updated 29 Nov 2026):
 - Thumbtack, Angi, HomeAdvisor, MapQuest, BBB, YellowPages and Manta do not connect and Yelp
   refuses automated requests: do not keep retrying them. Do not download Google or Facebook
   pages with curl or a fake browser user-agent; rely on search results.
-- Leave row 18 (an empty row marked `Queued`) alone.
+- Leave row 22 (an empty row marked `Queued`, no business name) alone.
 
 ## 4. Log and finish
 - Append one dated line to Q1: replies found, emails sent (to whom), prospects added, builds.
@@ -464,3 +472,6 @@ Prospecting (Samuel's decisions, 28-29 Nov 2026; regions updated 29 Nov 2026):
 | `node tools/token-check.mjs` | Days left on the Vercel token |
 | `node tools/send-plan.mjs --count <1-4> --last <ISO time>` | Random, irregular send times for this run's emails |
 | `node tools/wait-until.mjs <ISO time>` | Waits up to 9 minutes toward a time; prints `DUE` or `WAITING <min>` |
+| `node tools/maps-check.mjs "<maps link>" --name … --phone … --town …` | Opens one Google Maps listing in a real browser; prints match, website and closed status as JSON |
+| `python3 -I tools/design-audit.py <url> --maps … ` then `--from <state> --call … --button … --menu … --says … --polished …` | Two-step homepage design audit for WEBSITE rows; `--probe` runs the no-website address checks |
+| `python3 -I tools/seo-audit.py …` | SEO audit, used only for Y4 reply drafts to old SEO rows |
