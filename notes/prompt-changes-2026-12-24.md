@@ -32,9 +32,12 @@ b. Spend prospecting time on the empty queue first:
 
 ## 3. Log in one place
 
+The `Log` tab now exists (created 2026-12-24): every earlier run line was moved there, one row
+per run, newest first, and Prospects!R1:T1 and X1:AP1 were cleared. Replace "write one dated
+line in Q1" in the prompt with:
+
 ```
-- Write the run's log line as a new row in the sheet tab `Log` (columns: UTC start, UTC end,
-  line), never into a cell on the Prospects tab.
+- Write the run's log line on the sheet tab `Log`: insert one row under the header (row 2),
+  with the run's start time (`YYYY-MM-DD HH:MM`, UTC) in A and the line in B. Never write log
+  lines into cells on the Prospects tab, and never rewrite earlier Log rows.
 ```
-(Only after the `Log` tab exists; ask Claude to
-create it.)
